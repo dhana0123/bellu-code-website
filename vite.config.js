@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         main: resolve(fileURLToPath(new URL(".", import.meta.url)), "index.html"),
         changelog: resolve(fileURLToPath(new URL(".", import.meta.url)), "changelog.html"),
+        blog: resolve(fileURLToPath(new URL(".", import.meta.url)), "blog.html"),
         securityIntelligenceGraph: resolve(fileURLToPath(new URL(".", import.meta.url)), "security-intelligence-graph.html"),
       },
     },
