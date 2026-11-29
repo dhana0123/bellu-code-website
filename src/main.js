@@ -331,12 +331,12 @@ function startSourceTracers(layer, paths, count = 4) {
 // terminal prompt, phone, code braces); its side face has a window grid.
 // Everything is drawn once with no animation.
 const downloadThemes = {
-  // top/front/side are the cube's three faces: a deep shade of the card colour
-  // on the front (instead of black) and slightly lighter tones on the others.
-  desktop: { bg: "#b9f3c4", soft: "#d8f8de", top: "#9ff5bb", front: "#14532d", side: "#4ade80", ink: "#15803d", icon: [1, 1, 1, 1, 0, 1, 1, 1, 1] },
-  terminal: { bg: "#cfe3ff", soft: "#e3eeff", top: "#b8d9ff", front: "#1e3a8a", side: "#60a5fa", ink: "#1d4ed8", icon: [1, 0, 1, 0, 1, 0, 1, 0, 1] },
-  mobile: { bg: "#fbd3f2", soft: "#fde6f8", top: "#ffc6f0", front: "#831843", side: "#f28fd9", ink: "#be185d", icon: [0, 1, 0, 1, 1, 1, 0, 1, 0] },
-  sdk: { bg: "#d9c6ff", soft: "#ebe1ff", top: "#d4bfff", front: "#4c1d95", side: "#a78bfa", ink: "#6d28d9", icon: [1, 1, 0, 1, 0, 1, 0, 1, 1] },
+  // top/front/side are the cube's three faces: a bright saturated top, a
+  // slightly deeper side with the window grid, and a near-black front for the icon.
+  desktop: { bg: "#bdf5cc", soft: "#8ee8a8", top: "#4ade80", front: "#111111", side: "#22c55e", ink: "#16a34a", icon: [1, 1, 1, 1, 0, 1, 1, 1, 1] },
+  terminal: { bg: "#d3e4ff", soft: "#a9c9fb", top: "#8fb8f8", front: "#111111", side: "#3d86e8", ink: "#2563eb", icon: [1, 0, 1, 0, 1, 0, 1, 0, 1] },
+  mobile: { bg: "#fbd3f2", soft: "#f4a9e2", top: "#f9b3ea", front: "#111111", side: "#ec7fd2", ink: "#c026a3", icon: [0, 1, 0, 1, 1, 1, 0, 1, 0] },
+  sdk: { bg: "#ddcbff", soft: "#c2a6fb", top: "#b48cf5", front: "#111111", side: "#9b6be8", ink: "#7c4fd6", icon: [1, 1, 0, 1, 0, 1, 0, 1, 1] },
 };
 
 // Small 3 x 3 patterned square beside each card title.
@@ -950,21 +950,33 @@ if (dominoes) {
 
   for (let index = 0; index < count; index += 1) {
     const [top, front, side] = dominoColors[index];
-    // group: position (SVG attribute). hover: CSS lift + JS twist. inner: scroll rotation.
+    // group: position (SVG attribute). inner: scroll rotation. hover: CSS lift + JS twist.
+    // The hit area sits in `inner`, outside `hover`, so it never lifts or twists. The
+    // pointer stays over it while the slab moves, so hover can't flicker on and off.
     const group = document.createElementNS(SVG_NS, "g");
+    const inner = document.createElementNS(SVG_NS, "g");
+    const hit = document.createElementNS(SVG_NS, "rect");
+    hit.setAttribute("class", "domino-hit");
+    // Covers the slab at rest, its twisted outline and the 14px lift.
+    hit.setAttribute("x", "-6"); hit.setAttribute("y", "-56");
+    hit.setAttribute("width", "90"); hit.setAttribute("height", "272");
     const hover = document.createElementNS(SVG_NS, "g");
     hover.setAttribute("class", "domino");
-    const inner = document.createElementNS(SVG_NS, "g");
-    const faces = [0, 1].map(() => inner.appendChild(document.createElementNS(SVG_NS, "polygon")));
-    const topFace = inner.appendChild(document.createElementNS(SVG_NS, "polygon"));
+    const faces = [0, 1].map(() => hover.appendChild(document.createElementNS(SVG_NS, "polygon")));
+    const topFace = hover.appendChild(document.createElementNS(SVG_NS, "polygon"));
     topFace.setAttribute("fill", top);
-    hover.append(inner);
-    group.append(hover);
+    inner.append(hit, hover);
+    group.append(inner);
     dominoes.append(group);
     const slab = { group, inner, faces, top: topFace, colors: { front, side }, twist: 0, twistTarget: 0, frame: 0, x: 60 + index * 110 };
     drawSlab(slab, 0);
-    hover.addEventListener("pointerenter", () => { slab.twistTarget = 1; animateTwist(slab); });
-    hover.addEventListener("pointerleave", () => { slab.twistTarget = 0; animateTwist(slab); });
+    const setHover = (on) => {
+      hover.classList.toggle("is-hover", on);
+      slab.twistTarget = on ? 1 : 0;
+      animateTwist(slab);
+    };
+    hit.addEventListener("pointerenter", () => setHover(true));
+    hit.addEventListener("pointerleave", () => setHover(false));
     dominoSlabs.push(slab);
   }
   const layoutDominoes = (progress) => {
