@@ -21,6 +21,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://code.belluai.com/why-bellu-code-is-different</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://code.belluai.com/security-intelligence-graph</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>

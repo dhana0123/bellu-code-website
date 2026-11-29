@@ -2,6 +2,13 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import "./style.css";
 import "./theme.js";
+import { POSTS, artSvg } from "./posts.js";
+
+// Landing blog card uses the same thumbnail as the /blog page.
+document.querySelectorAll("[data-post-thumb]").forEach((el) => {
+  const post = POSTS[Number(el.dataset.postThumb)];
+  if (post) el.innerHTML = artSvg(post);
+});
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];

@@ -11,6 +11,7 @@ export default defineConfig({
         main: resolve(fileURLToPath(new URL(".", import.meta.url)), "index.html"),
         changelog: resolve(fileURLToPath(new URL(".", import.meta.url)), "changelog.html"),
         blog: resolve(fileURLToPath(new URL(".", import.meta.url)), "blog.html"),
+        postWhyBelluCodeIsDifferent: resolve(fileURLToPath(new URL(".", import.meta.url)), "why-bellu-code-is-different.html"),
         securityIntelligenceGraph: resolve(fileURLToPath(new URL(".", import.meta.url)), "security-intelligence-graph.html"),
       },
     },
