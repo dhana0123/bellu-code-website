@@ -1,5 +1,6 @@
 import "./style.css";
 import "./theme.js";
+import "./header.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];

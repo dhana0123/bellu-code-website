@@ -2,13 +2,10 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import "./style.css";
 import "./theme.js";
-import { POSTS, artSvg } from "./posts.js";
+import "./header.js";
+import { renderPricing } from "./pricing.js";
 
-// Landing blog card uses the same thumbnail as the /blog page.
-document.querySelectorAll("[data-post-thumb]").forEach((el) => {
-  const post = POSTS[Number(el.dataset.postThumb)];
-  if (post) el.innerHTML = artSvg(post);
-});
+renderPricing(document.querySelector("#price-grid"));
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -80,9 +77,11 @@ function renderHeroGrid(svg) {
   ].sort((p, q) => (p.i + p.j) - (q.i + q.j));
 
   const slabMarkup = slabs.map(({ i, j, a, b, z, label, sub, hero }) => {
-    const top = hero ? "#b99af0" : "#d6c6f6";
-    const left = hero ? "#7c4fd6" : "#a98be8";
-    const right = hero ? "#6a3fc4" : "#9270e0";
+    // Same treatment as the dominoes and integration boxes: light top, brand
+    // colour on one side, dark grey-green on the labelled side (white text reads well).
+    const top = hero ? "#c9b5f3" : "#e4dbf8";
+    const left = hero ? "#7c4fd6" : "#a27ce9";
+    const right = hero ? "#0a0a0a" : "#1d1f1c";
     const shadow = poly([point(i, j + b), point(i + a, j + b), point(i + a + 0.6, j + b + 0.6), point(i + 0.6, j + b + 0.6)], "rgb(80 40 160 / 18%)");
     const faceTop = poly([point(i, j, z), point(i + a, j, z), point(i + a, j + b, z), point(i, j + b, z)], top, 'stroke="#ffffff" stroke-opacity=".5"');
     const faceLeft = poly([point(i, j + b, z), point(i + a, j + b, z), point(i + a, j + b), point(i, j + b)], left);
@@ -151,7 +150,8 @@ function renderSourcesScene(svg, list) {
   cells.forEach(({ x, y, height }) => {
     for (let z = 0; z < height; z += 1) {
       const f = cubeFaces(x, y - z * S, S);
-      field += poly(f.left, "#d3dbce") + poly(f.right, "#e2e8de") + poly(f.top, "#edf1ea");
+      // Background cubes: deeper grey-green left faces, a softer echo of the dark sides.
+      field += poly(f.left, "#b4bcae") + poly(f.right, "#dde3d8") + poly(f.top, "#edf1ea");
     }
   });
 
@@ -188,10 +188,11 @@ function renderSourcesScene(svg, list) {
   ];
   const lineMarkup = allPaths.map((d, i) => `<path class="sources-link" style="--i:${i}" d="${d}" pathLength="1"/>`).join("");
 
-  // [top, left] per box; the right face stays white so every logo reads.
+  // [top, left] per box: brand colour on top, dark grey-green side (same shades
+  // as the closing dominoes). The right face stays white so every logo reads.
   const colors = [
-    ["#ffd08a", "#f29a2e"], ["#bcd9ff", "#3d86e8"], ["#fbd3f2", "#e58fd0"], ["#c9d4ff", "#5a72e6"],
-    ["#d9c6ff", "#9b6be8"], ["#ffd2c2", "#f2754a"], ["#cfe3ff", "#3f7fe8"], ["#c8f3d4", "#2fb563"],
+    ["#f29a2e", "#3a3d37"], ["#3d86e8", "#1d1f1c"], ["#e58fd0", "#3a3d37"], ["#5a72e6", "#1d1f1c"],
+    ["#9b6be8", "#3a3d37"], ["#f2754a", "#1d1f1c"], ["#3f7fe8", "#3a3d37"], ["#2fb563", "#1d1f1c"],
   ];
   const s = 50;
   const h = s * 0.866;
@@ -221,8 +222,9 @@ function renderSourcesScene(svg, list) {
   // Small isometric cubes travel along the links like data packets. Each one
   // is centred on (0, 0) and moved by animateMotion without rotating, so it
   // stays square to the grid. Every other cube runs in reverse.
+  // [top, side]: colour on top, dark side, white right face, matching the boxes.
   const packetColors = [
-    ["#ffb37a", "#ff4a23"], ["#bcd9ff", "#3d86e8"], ["#c8f3d4", "#2fb563"], ["#d9c6ff", "#7c4fd6"],
+    ["#f29a2e", "#1d1f1c"], ["#3d86e8", "#3a3d37"], ["#2fb563", "#1d1f1c"], ["#7c4fd6", "#3a3d37"],
   ];
   const packet = ([top, side], size) => {
     const f = cubeFaces(0, size / 2, size);
@@ -528,11 +530,12 @@ const explorerScene = $("#explorer-scene");
 // stage and feature so each tab shows a different arrangement.
 // [top, left, right] faces: mint, blue, near-black, white. Without outlines the
 // left face is the darkest, the right face mid, the top lightest.
+// Left faces use the same dark grey-greens as the dominoes and integration boxes.
 const sceneShades = [
-  ["#d8f4de", "#3fbf6a", "#7fdc9a"],
-  ["#c4dafd", "#3f7fe8", "#6f9ff2"],
+  ["#d8f4de", "#1d1f1c", "#4ade80"],
+  ["#c4dafd", "#1d1f1c", "#8fb8f8"],
   ["#4a4a4a", "#0a0a0a", "#262626"],
-  ["#ffffff", "#c9d6ea", "#e4ecf8"],
+  ["#ffffff", "#3a3d37", "#eef1ec"],
 ];
 function renderExplorerScene(stage, featureId) {
   if (!explorerScene) return;
@@ -884,34 +887,85 @@ const dominoSlabs = [];
 if (dominoes) {
   const count = 10;
   dominoes.setAttribute("viewBox", "0 0 1200 380");
-  // [top, front, side] per slab: a pastel run ending in two black slabs.
+  // [top, front (narrow edge), side (broad face)] per slab. Tops and fronts come
+  // from the brand pastels; sides are dark grey-greens from the neutral family
+  // (soft #eef1ec down to ink #0a0a0a), so every slab reads as a solid block.
   const dominoColors = [
-    ["#f3eefd", "#e4dbf8", "#c9b5f3"],
-    ["#fde8f8", "#fbd3f2", "#f2a9e0"],
-    ["#e6f0ff", "#d3e4ff", "#8fb8f8"],
-    ["#eafaee", "#d8f4de", "#9fe6b0"],
-    ["#fff1e0", "#ffe4c6", "#fcc58a"],
-    ["#f3eefd", "#c9b5f3", "#a27ce9"],
-    ["#e6f0ff", "#8fb8f8", "#5f95ee"],
-    ["#d8f4de", "#4ade80", "#2fb563"],
-    ["#3a3a3a", "#1f1f1f", "#0a0a0a"],
-    ["#3a3a3a", "#1f1f1f", "#0a0a0a"],
+    ["#e4dbf8", "#c9b5f3", "#3a3d37"],
+    ["#d8f4de", "#4ade80", "#1d1f1c"],
+    ["#fbd3f2", "#f2a9e0", "#3a3d37"],
+    ["#d3e4ff", "#8fb8f8", "#1d1f1c"],
+    ["#ffe4c6", "#fcc58a", "#3a3d37"],
+    ["#c9b5f3", "#a27ce9", "#1d1f1c"],
+    ["#e4dbf8", "#7c4fd6", "#3a3d37"],
+    ["#d8f4de", "#4ade80", "#1d1f1c"],
+    ["#ffffff", "#eef1ec", "#0a0a0a"],
+    ["#ffffff", "#eef1ec", "#0a0a0a"],
   ];
+
+  // Each slab is a real box (thin along x, broad along z, tall along y) projected
+  // isometrically, so it can twist around its vertical axis on hover.
+  const HALF_T = 10.4, HALF_W = 34.6, HEIGHT = 200, BASE_X = 39, BASE_Y = 188;
+  const COS30 = Math.cos(Math.PI / 6);
+  const project = (x, y, z) => `${(BASE_X + (x - z) * COS30).toFixed(1)},${(BASE_Y + (x + z) * 0.5 - y).toFixed(1)}`;
+  const drawSlab = (slab, phi) => {
+    const c = Math.cos(phi), s = Math.sin(phi);
+    const rot = (x, z) => [x * c - z * s, x * s + z * c];
+    const corners = [[-HALF_T, -HALF_W], [HALF_T, -HALF_W], [HALF_T, HALF_W], [-HALF_T, HALF_W]].map(([x, z]) => rot(x, z));
+    // Vertical faces: [corner a, corner b, outward normal (local), colour key]
+    const faces = [
+      [1, 2, [1, 0], "side"], [3, 0, [-1, 0], "side"],
+      [2, 3, [0, 1], "front"], [0, 1, [0, -1], "front"],
+    ];
+    const visible = faces
+      .map(([a, b, [nx, nz], key]) => {
+        const [wx, wz] = rot(nx, nz);
+        const [ax, az] = corners[a], [bx, bz] = corners[b];
+        return { key, facing: wx + wz, depth: ax + az + bx + bz,
+          points: [project(ax, 0, az), project(bx, 0, bz), project(bx, HEIGHT, bz), project(ax, HEIGHT, az)].join(" ") };
+      })
+      .filter((f) => f.facing > 0.001)
+      .sort((p, q) => p.depth - q.depth);
+    slab.faces.forEach((poly, i) => {
+      const face = visible[i];
+      if (!face) { poly.setAttribute("points", ""); return; }
+      poly.setAttribute("points", face.points);
+      poly.setAttribute("fill", slab.colors[face.key]);
+    });
+    slab.top.setAttribute("points", corners.map(([x, z]) => project(x, HEIGHT, z)).join(" "));
+  };
+
+  // Turn far enough to show the coloured front broadly, but keep a sliver of dark side.
+  const TWIST = (-40 * Math.PI) / 180;
+  const animateTwist = (slab) => {
+    if (slab.frame) return;
+    const step = () => {
+      slab.twist += (slab.twistTarget - slab.twist) * 0.14;
+      if (Math.abs(slab.twistTarget - slab.twist) < 0.002) slab.twist = slab.twistTarget;
+      drawSlab(slab, slab.twist * TWIST);
+      slab.frame = slab.twist === slab.twistTarget ? 0 : requestAnimationFrame(step);
+    };
+    slab.frame = requestAnimationFrame(step);
+  };
+
   for (let index = 0; index < count; index += 1) {
     const [top, front, side] = dominoColors[index];
-    // group: position (SVG attribute). hover: CSS lift. inner: scroll rotation.
+    // group: position (SVG attribute). hover: CSS lift + JS twist. inner: scroll rotation.
     const group = document.createElementNS(SVG_NS, "g");
     const hover = document.createElementNS(SVG_NS, "g");
     hover.setAttribute("class", "domino");
     const inner = document.createElementNS(SVG_NS, "g");
-    inner.innerHTML = `
-      <polygon points="0,0 60,-34 78,-24 18,10" fill="${top}"/>
-      <polygon points="0,0 18,10 18,210 0,200" fill="${front}"/>
-      <polygon points="18,10 78,-24 78,176 18,210" fill="${side}"/>`;
+    const faces = [0, 1].map(() => inner.appendChild(document.createElementNS(SVG_NS, "polygon")));
+    const topFace = inner.appendChild(document.createElementNS(SVG_NS, "polygon"));
+    topFace.setAttribute("fill", top);
     hover.append(inner);
     group.append(hover);
     dominoes.append(group);
-    dominoSlabs.push({ group, inner, x: 60 + index * 110 });
+    const slab = { group, inner, faces, top: topFace, colors: { front, side }, twist: 0, twistTarget: 0, frame: 0, x: 60 + index * 110 };
+    drawSlab(slab, 0);
+    hover.addEventListener("pointerenter", () => { slab.twistTarget = 1; animateTwist(slab); });
+    hover.addEventListener("pointerleave", () => { slab.twistTarget = 0; animateTwist(slab); });
+    dominoSlabs.push(slab);
   }
   const layoutDominoes = (progress) => {
     dominoSlabs.forEach((slab, index) => {

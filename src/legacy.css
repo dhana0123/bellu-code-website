@@ -28,6 +28,8 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 .section { padding-block: 112px; }
 .site-header { position: sticky; z-index: 10; top: 0; background: rgb(250 249 246 / 92%); backdrop-filter: blur(16px); border-bottom: 1px solid transparent; transition: border-color .2s; }
 .site-header.is-scrolled { border-color: var(--line); }
+.site-header { transition: border-color .2s, transform .55s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.site-header.is-hidden { transform: translateY(-100%); }
 .nav-shell { height: 68px; display: flex; align-items: center; gap: 48px; }
 .brand { font-size: 17px; font-weight: 650; letter-spacing: -.05em; white-space: nowrap; }.brand-mark { color: var(--accent); }
 .brand-logo { display: block; width: 150px; height: auto; }
