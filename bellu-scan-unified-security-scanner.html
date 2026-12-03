@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="An agent that calls five scanners must learn five formats and reconcile duplicates. bellu-scan is one binary, one file walk and one report with stable finding ids." />
+    <link rel="canonical" href="https://code.belluai.com/bellu-scan-unified-security-scanner" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/src/images/only-logo-square.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+    <title>One scanner, one report: why bellu-scan unifies security checks at the coding layer — Bellu Code</title>
+  </head>
+  <body>
+    <script>try{if(localStorage.getItem("bellu-theme")==="dark")document.body.classList.add("dark-theme")}catch(e){}</script>
+    <header class="site-header" id="top">
+      <div class="alpha-banner" id="alpha-banner" role="region" aria-label="Alpha release notice">
+        <p class="container">
+          <span class="alpha-tag">Alpha</span>
+          <span class="alpha-text">Bellu Code is in alpha. Expect some bugs: we're fixing things actively.</span>
+          <a href="https://github.com/dhana0123/bellu-code/issues" target="_blank" rel="noopener noreferrer">Report a bug ↗</a>
+          <a href="https://github.com/dhana0123/bellu-code/pulls" target="_blank" rel="noopener noreferrer">Open a PR ↗</a>
+          <button class="alpha-close" type="button" aria-label="Dismiss alpha notice">×</button>
+        </p>
+      </div>
+      <nav class="nav-shell container" aria-label="Main navigation">
+        <a class="brand" href="/#top" aria-label="Bellu Code home">
+          <img class="brand-logo brand-logo-light" src="/src/images/logo-label-mono-light.svg" alt="" width="602" height="108" />
+          <img class="brand-logo brand-logo-dark" src="/src/images/logo-label-mono-dark.svg" alt="" width="602" height="108" />
+        </a>
+        <div class="nav-links" id="primary-links">
+          <details class="nav-dropdown">
+            <summary>Product</summary>
+            <div class="nav-dropdown-menu">
+              <a href="/#about">Bellu Code</a>
+              <a href="/security-intelligence-graph.html">Security Intelligence Graph</a>
+            </div>
+          </details>
+          <a href="/#about">About</a><a href="/#vision">Company</a><a href="/changelog.html">Changelog</a><a href="/blog.html" aria-current="page">Blog</a><a href="/pricing.html">Pricing</a><a href="/contribute.html">Contribute</a><a href="https://belluai.com" target="_blank" rel="noopener noreferrer">Research</a>
+        </div>
+        <div class="nav-actions">
+          <a class="nav-icon" href="https://github.com/dhana0123/bellu-code" target="_blank" rel="noopener noreferrer" aria-label="Bellu Code on GitHub" title="GitHub"><svg class="ic ic-gh" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg></a>
+          <button class="nav-icon theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false"><svg class="ic ic-moon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg><svg class="ic ic-sun" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg></button>
+          <a class="button button-soft button-small" href="#footer">Sign in</a>
+          <a class="button button-dark button-small nav-download" href="/#download" aria-label="Download Bellu Code"><svg class="ic ic-download" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg><span class="nav-download-label">Download</span></a>
+        </div>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links" aria-label="Open menu">
+          <span></span><span></span>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <article class="container post">
+        <a class="post-back" href="/blog.html">← All posts</a>
+        <p class="tag">Engineering</p>
+        <h1>One scanner, one report: why bellu-scan unifies security checks at the coding layer</h1>
+        <p class="post-meta">Bellu Code team <span aria-hidden="true">·</span> <time datetime="2026-12-03">Dec 3, 2026</time></p>
+
+        <div class="post-body">
+          <p>AI coding agents now write and change code faster than a person can review it. Each change can add a hard-coded key, pull in a vulnerable package, loosen a Terraform rule, or introduce an injectable query. Checking for these problems has to happen where the code is written, in the same loop as the agent.</p>
+          <p>That raises a practical question: how many tools does an agent need to call to know whether its change is safe? For most teams the answer today is five or six. We built <code>bellu-scan</code> so the answer is one.</p>
+
+          <h2>The problem with a scanner per concern</h2>
+          <p>The usual setup is one tool per category: a secret scanner, an SCA tool, an IaC linter, a SAST tool, and a license checker. This works for a CI pipeline with a security team reading the results. It works poorly for an agent, for four reasons.</p>
+          <ol>
+            <li><strong>Every tool has its own output.</strong> Each one has its own severity names, its own file and line conventions, and its own exit codes. An agent has to learn and parse every format, and each integration is another place for it to misread a result.</li>
+            <li><strong>The same issue is reported several times.</strong> A key in a Terraform file can be flagged by the secret scanner and the IaC scanner. The agent sees two findings and has no stable way to tell they are one problem.</li>
+            <li><strong>Cost multiplies.</strong> Each tool walks the file tree, parses files, and reads lockfiles on its own. An agent that runs checks after every edit pays for that walk N times.</li>
+            <li><strong>There is no shared context between engines.</strong> A vulnerability scanner needs the package list that an SBOM tool produces. A crypto check needs the same parse tree as a code check. Separate tools recompute or lose that information.</li>
+          </ol>
+
+          <h2>The design: one binary, one walk, one report</h2>
+          <p><code>bellu-scan</code> is a single Rust program. You point it at a folder (the Target). It runs these engines:</p>
+          <div class="post-table-wrap">
+            <table>
+              <thead><tr><th>Engine</th><th>What it finds</th></tr></thead>
+              <tbody>
+                <tr><td>secrets</td><td>Credentials, tokens, private keys, and personal-data categories</td></tr>
+                <tr><td>sbom</td><td>Dependencies from npm, pip, Go, Cargo, Maven, Gradle, Composer, NuGet, and others, each with a purl</td></tr>
+                <tr><td>vuln</td><td>Known advisories matched to those packages</td></tr>
+                <tr><td>iac</td><td>Misconfigurations in Dockerfile, Kubernetes, Terraform, CloudFormation, Helm, and Kustomize</td></tr>
+                <tr><td>code (SAST)</td><td>Insecure code patterns and source-to-sink taint flows</td></tr>
+                <tr><td>crypto</td><td>Weak algorithms, key sizes, and certificate problems</td></tr>
+                <tr><td>ai</td><td>AI SDK and model use, prompt-injection sinks, MCP and agent config issues, unpinned models</td></tr>
+                <tr><td>license</td><td>License policy over the SBOM</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>It writes one versioned report (JSON, SARIF, table, CycloneDX, or SPDX) and returns one exit code.</p>
+
+          <h3>Layers that only point one way</h3>
+          <p>The workspace is split into crates, and dependencies run in one direction:</p>
+<pre><code>bellu-scan-finding   Finding, severity, Package, Report, stable IDs, dedupe, redaction
+bellu-scan-config    settings, config file, ignore file, inline suppressions
+bellu-scan-cache     per-file result cache, advisory cache
+bellu-scan-walker    parallel folder walk, limits
+bellu-scan-rules     YAML and Rego rule loading, validation, `rules test`
+bellu-scan-core      Engine trait, Orchestrator, budgets, exit codes
+  engines: secrets | sbom | license | vuln | iac | sast | crypto | ai
+bellu-scan-output    json, sarif, table, cyclonedx, spdx writers
+bellu-scan-cli       command line</code></pre>
+          <p>Engines share a small <code>Engine</code> trait: <code>wants</code> (does this engine care about this file), <code>scan_file</code>, and <code>finish</code> for project-level work. The Orchestrator owns everything that has to be the same across engines.</p>
+
+          <h3>What "unified" buys, concretely</h3>
+          <p><strong>One walk, shared parsing.</strong> The walker runs once, in parallel. It honours <code>.gitignore</code> and the ignore file, skips <code>node_modules</code>, <code>vendor</code>, <code>target</code>, <code>dist</code>, <code>build</code>, and <code>.git</code>, and enforces size, depth, and symlink limits. Each file goes to every engine that wants it. The SAST parse tree is built once per file and reused by the code, crypto, and AI checks. Crypto and AI are rule sets on top of the SAST matcher rather than separate parsers.</p>
+          <p><strong>Engines that feed each other.</strong> The sbom engine produces the package list. The vuln engine reads it at run time and does not need to re-parse any lockfile. License policy runs over the same list. A project-level step (SBOM graph, vulnerability lookups, Terraform modules, cross-file taint) runs after the per-file pass, in dependency order.</p>
+          <p><strong>One post-processing pipeline.</strong> Every finding goes through the same fixed sequence: normalize severity, dedupe, suppress (inline comment, ignore file, VEX, baseline), filter by <code>--severity</code>, sort. Because the order is fixed, a result means the same thing regardless of which engine produced it.</p>
+          <p><strong>A stable identity.</strong> Each finding carries a <code>stable_id</code>, a SHA-256 over kind, rule id, file, and a line-independent fingerprint. If a file is edited above a finding, the id does not change. That matters for agents: they can say "this finding was fixed" or "this one is new" across runs without matching on line numbers. Dedupe uses an evidence fingerprint that is independent of rule, file, and engine, so two engines reporting the same evidence merge into one finding.</p>
+          <p><strong>One contract.</strong> Everything an agent or another service needs is the CLI and the JSON schema in <code>bellu-scan/schema/</code>. The report has the same fields for every kind of finding (<code>kind</code>, <code>rule_id</code>, <code>severity</code>, <code>file</code>, <code>start_line</code>, <code>end_line</code>, <code>evidence</code>, <code>stable_id</code>, <code>tags</code>, <code>resolution</code>), plus a typed <code>details</code> object per kind. Code findings include a <code>trace</code> of source, propagate, and sink steps, which gives an agent the information it needs to fix the cause and not only the line.</p>
+          <p><strong>Exit codes an agent can branch on.</strong></p>
+          <div class="post-table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>0</td><td>Clean</td></tr>
+                <tr><td>1</td><td>A finding reached <code>--fail-on</code></td></tr>
+                <tr><td>2</td><td>Config or usage error, found before any scanning starts</td></tr>
+                <tr><td>3</td><td>Internal error</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Validation happens first: rules, regexes, Rego policies, flags, and ignore files are all checked before the walk. A broken setup fails fast with code 2 and does not produce a partial report that looks like a clean result.</p>
+
+          <h2>Why this matters specifically for agents</h2>
+          <p><strong>Scope control keeps the loop fast.</strong> An agent edits a few files. <code>--diff</code> and <code>--staged</code> limit the scan to the git selection, and results are cached by file digest, engine version, rule-pack version, and rule selection. Unchanged files are free on the next run. Incremental, diff, and baseline scans are treated as partial and never close findings outside the scanned files, so a narrow scan cannot wrongly report that old issues are gone.</p>
+          <p><strong>Redaction by construction.</strong> Agents send text to models and write it to logs. The secrets engine therefore never puts a raw secret in the report. The report holds a redacted value (first four characters plus <code>****</code>) and a SHA-256. The secret value is also kept out of the stable id. Data classification (email, phone, SSN, card, IBAN) records the category and location but not the value.</p>
+          <p><strong>Little data leaves the machine.</strong> The vuln engine sends only package URLs (purls) to BSKG, with the OSV API as a fallback for purls BSKG does not answer. No source code is sent. Answers are cached per purl for 24 hours, so offline runs work from cache. The server does not decide whether a version is affected: bellu-scan compares versions itself with a comparer per ecosystem and walks the advisory events (introduced, fixed, last affected). Aliases such as a CVE and a GHSA merge into one finding, and a KEV listing raises severity to at least high.</p>
+          <p><strong>It checks the agent's own tooling.</strong> The AI engine covers things that are specific to agent-driven development: MCP and agent configuration, prompt-injection sinks, pickle loading, and unpinned Hugging Face models. A scanner that only knows traditional code cannot see these.</p>
+          <p><strong>Safe to run on untrusted input.</strong> Agents run on repositories nobody has audited. The scanner uses no shell. Subprocesses such as <code>git</code> and <code>helm</code> run with a cleared environment. Parsers read bounded amounts and check declared sizes before allocating. Regexes use a linear-time engine, so a bad pattern cannot hang a scan. Every file has its own time budget, a panic in one file becomes a warning, and findings found before a timeout are kept. Inside bellud, the binary runs in a sandbox (on Linux, a separate network namespace and an environment allow-list), and an allow-list proxy on a Unix socket limits network access to BSKG and <code>api.osv.dev</code>.</p>
+
+          <h2>Engine notes</h2>
+          <p><strong>Secrets.</strong> Each rule has keywords. One Aho-Corasick automaton finds them, so a rule's regex runs only when its keyword appears in the file. Candidates then pass through an allowlist, a placeholder and repeated-character filter, and an entropy check. Overlapping matches keep the longest. <code>--verify-secrets</code> can check whether a key is live, but only against the rule's own host, over HTTPS, to public IPs, with a 10 second limit.</p>
+          <p><strong>SBOM.</strong> Many small parsers, one per format, plus binary readers for Go build info, Rust dependency sections, and JAR manifests. A range like <code>^1.2</code> stays as written and is tagged <code>unpinned</code>. Packages are marked direct, transitive, or unknown.</p>
+          <p><strong>IaC.</strong> Loaders turn each format into one JSON-like document, and Rego policies (via regorus) run against it. Unknown Terraform values stay unknown, and no rule fires on an unknown value, which avoids false positives from unresolved variables. Rules carry compliance tags (CIS, NIST 800-53, PCI-DSS, SOC 2), and <code>--compliance &lt;framework&gt;</code> prints a pass or fail table per control.</p>
+          <p><strong>SAST.</strong> tree-sitter parses each file once. The pattern matcher understands calls, methods, and assignments with <code>any</code>, <code>all</code>, <code>not</code>, and <code>inside</code>, and uses <code>$X</code> metavariables. The taint engine follows data from source to sink within a function, honours sanitizers, and uses function summaries to follow flows through helpers and across files. Import aliases are resolved, so <code>import os as o</code> still matches <code>os.system</code>. Framework models cover Express, Django, Flask, FastAPI, Spring, Rails, and ASP.NET. A <code>generic</code> regex mode covers files with no grammar.</p>
+
+          <h2>How it connects to the platform</h2>
+          <p>bellud runs the binary through a Coordinator that executes bellu-scan once per <code>(target, digest)</code> and serves every finding kind from that single run. Concurrent requests for the same key share one child process. Thin per-kind adapters map their slice of the report into bellud's existing finding types, so the secret, SBOM, vulnerability, misconfiguration, code, and AI views all come from one scan. Projects are queued through <code>POST /api/experimental/scans/projects</code>, and the Scanners page shows each project root with its engine statuses.</p>
+          <p>An optional AI verifier labels a finding as supports, rejects, or unsure, using 10 lines of context on each side. A timeout counts as unsure, so a slow model never silently drops a finding.</p>
+
+          <h2>Built from scratch</h2>
+          <p>All rules and detection code were written by the Bellu team. Other scanners (Semgrep, foxguard, Trivy, Grype, and others) were read as references for ideas and benchmark comparisons only, and a provenance check enforces that boundary. Every rule ships with at least three positive and three negative examples, checked by <code>bellu-scan rules test</code>. Property tests cover invariants such as dedupe and ordering, and a benchmark suite compares results against Grype, osv-scanner, Syft, and Trivy.</p>
+
+          <h2>Trade-offs</h2>
+          <ul>
+            <li><strong>One binary is a bigger blast radius.</strong> A bug in the shared walker or Orchestrator affects every engine. The mitigations are per-file panic isolation, per-engine status in the report (<code>ran</code>, <code>skipped</code>, <code>failed</code>, with a reason), and a one-way crate layering that keeps engines independent.</li>
+            <li><strong>Depth versus breadth.</strong> A unified scanner will not match a specialist in every niche on day one. Some work is still open: OS package databases, image scanning, more SAST languages, fix suggestions, and more IaC formats.</li>
+            <li><strong>Network is required for the freshest advisories.</strong> Offline runs rely on the 24 hour advisory cache.</li>
+          </ul>
+
+          <h2>Summary</h2>
+          <p class="post-lead">An agent that has to call several scanners must learn several output formats, reconcile duplicate findings, and pay for several file walks. With bellu-scan it makes one call and gets one report in a documented schema.</p>
+          <p>Findings have ids that survive edits, secrets are redacted, and exit codes are explicit. The scan can be narrowed to the change the agent just made.</p>
+
+          <hr />
+          <p class="post-sign"><strong>Bellu Code team</strong><br />Building self-defending systems for the AI era.</p>
+          <p><a href="https://code.belluai.com" target="_blank" rel="noopener noreferrer">Explore Bellu Code</a> · <a href="https://github.com/dhana0123/bellu-code" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+        </div>
+      </article>
+
+      <section class="container blog-cta" data-reveal>
+        <h2>Secure your code with Bellu Code today.</h2>
+        <a class="button button-dark button-arrow" href="/#download">Get started <span aria-hidden="true">→</span></a>
+      </section>
+    </main>
+
+    <footer class="footer" id="footer">
+      <div class="footer-main container">
+        <div class="footer-brand"><a class="footer-logo-link" href="/#top" aria-label="Bellu Code home"><img class="footer-logo" src="/src/images/only-logo-square-mono.svg" alt="" width="40" height="40" /></a></div>
+        <div class="footer-column"><b>Product</b><a href="/#about">About</a><a href="/security-intelligence-graph.html">Security graph</a><a href="/changelog.html">Changelog</a><a href="/blog.html">Blogs</a><a href="/pricing.html">Pricing</a><a href="/contribute.html">Contribute</a></div>
+        <div class="footer-column"><b>Projects</b><a href="/#about">Bellu Code</a><a href="/security-intelligence-graph.html">Security Knowledge Graph</a></div>
+        <div class="footer-column"><b>Company</b><a href="https://belluai.com" target="_blank" rel="noopener noreferrer">Bellu AI</a><a href="/#vision">Vision</a><a href="https://belluai.com/terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</a><a href="https://belluai.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a><a href="https://belluai.com/dpa" target="_blank" rel="noopener noreferrer">Data Processing Agreement</a></div>
+        <div class="footer-column"><b>Open source</b><a href="https://github.com/dhana0123/bellu-code" target="_blank" rel="noopener noreferrer"><svg class="ic ic-gh" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a><a href="https://github.com/dhana0123/bellu-code/issues" target="_blank" rel="noopener noreferrer">Report a bug</a><a href="https://github.com/dhana0123/bellu-code/pulls" target="_blank" rel="noopener noreferrer">Open a PR</a></div>
+      </div>
+      <div class="footer-bottom container"><span>© <span id="year"></span> Bellu Code</span><div class="footer-controls"><label class="sr-only" for="language">Language</label><select id="language" aria-label="Language"><option>EN</option><option>ES</option><option>FR</option></select></div></div>
+      <div class="footer-wordmark container" aria-hidden="true"><img src="/src/images/logo-label-mono-dark.svg" alt="" width="602" height="108" loading="lazy" /></div>
+    </footer>
+        <script type="module" src="/src/changelog.js"></script>
+  </body>
+</html>

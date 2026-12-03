@@ -3,6 +3,7 @@
 
 // Add new posts here. The newest date leads the featured grid on /blog.
 export const POSTS = [
+  { title: "One scanner, one report: why bellu-scan unifies security checks at the coding layer", category: "Engineering", date: "2026-12-03", authors: ["Bellu Code team"], bg: "#fcc58a", art: "blocks", url: "/bellu-scan-unified-security-scanner", excerpt: "An agent that calls five scanners must learn five formats and reconcile duplicates. bellu-scan is one binary, one file walk and one report with stable finding ids." },
   { title: "Why Bellu Code Is Different: Building Security Into the Coding Agent", category: "Product", date: "2026-11-29", authors: ["Bellu AI"], bg: "#8fb8f8", art: "graph", url: "/why-bellu-code-is-different", excerpt: "Coding agents are getting better at writing software, not at writing secure software. How a unified security graph puts security inside the development loop." },
   { title: "Bellu Security Knowledge Graph: fixing what AI agents know about security", category: "Research", date: "2026-11-21", authors: ["Santhosh Naik B"], bg: "#a27ce9", art: "stack", url: "https://www.belluai.com/blog/fixing-the-knowledge-of-security-for-ai-agents", excerpt: "Why connected security knowledge, not more data, is what AI agents need, and what we built to provide it." },
 ].sort((a, b) => b.date.localeCompare(a.date));

@@ -1,22 +1,28 @@
+
+> bellu-code-landing@1.0.0 build
+> vite build
+
 [36mvite v6.4.6 [32mbuilding for production...[36m[39m
 transforming...
-[32m✓[39m 15 modules transformed.
+[32m✓[39m 21 modules transformed.
 rendering chunks...
 computing gzip size...
-[2mdist/[22m[32massets/only-logo-square-DpTujvZy.svg                   [39m[1m[2m    0.36 kB[22m[1m[22m[2m │ gzip:  0.22 kB[22m
-[2mdist/[22m[32mblog.html                                              [39m[1m[2m   19.63 kB[22m[1m[22m[2m │ gzip:  4.38 kB[22m
-[2mdist/[22m[32msecurity-intelligence-graph.html                       [39m[1m[2m   26.96 kB[22m[1m[22m[2m │ gzip:  6.85 kB[22m
-[2mdist/[22m[32mchangelog.html                                         [39m[1m[2m   27.69 kB[22m[1m[22m[2m │ gzip:  6.08 kB[22m
-[2mdist/[22m[32mwhy-bellu-code-is-different.html                       [39m[1m[2m   29.01 kB[22m[1m[22m[2m │ gzip:  7.42 kB[22m
-[2mdist/[22m[32mindex.html                                             [39m[1m[2m   63.19 kB[22m[1m[22m[2m │ gzip: 18.84 kB[22m
-[2mdist/[22m[32massets/Glowing Orange Equalizer Gradient-CZwfrOTg.png  [39m[1m[2m1,189.94 kB[22m[1m[22m
-[2mdist/[22m[32massets/Minimalist Peach Gradient Bars-3lilkLkk.png     [39m[1m[2m1,415.45 kB[22m[1m[22m
-[2mdist/[22m[35massets/main-BNWJ7Zcm.css                               [39m[1m[2m    0.46 kB[22m[1m[22m[2m │ gzip:  0.23 kB[22m
-[2mdist/[22m[35massets/style-BUzE9lCx.css                              [39m[1m[2m   39.73 kB[22m[1m[22m[2m │ gzip:  8.98 kB[22m
-[2mdist/[22m[35massets/securityIntelligenceGraph-Oh3xRotg.css          [39m[1m[2m   59.92 kB[22m[1m[22m[2m │ gzip: 12.89 kB[22m
-[2mdist/[22m[36massets/securityIntelligenceGraph-Sd4SiQEx.js           [39m[1m[2m    0.59 kB[22m[1m[22m[2m │ gzip:  0.31 kB[22m
-[2mdist/[22m[36massets/changelog-4kUDiRDf.js                           [39m[1m[2m    1.11 kB[22m[1m[22m[2m │ gzip:  0.61 kB[22m
-[2mdist/[22m[36massets/theme-BMWRnsHH.js                               [39m[1m[2m    1.45 kB[22m[1m[22m[2m │ gzip:  0.72 kB[22m
-[2mdist/[22m[36massets/blog-BzsDfTvD.js                                [39m[1m[2m    6.83 kB[22m[1m[22m[2m │ gzip:  2.91 kB[22m
-[2mdist/[22m[36massets/main-BimJb-ez.js                                [39m[1m[2m   46.08 kB[22m[1m[22m[2m │ gzip: 15.75 kB[22m
-[32m✓ built in 59.39s[39m
+[2mdist/[22m[32massets/only-logo-square-DpTujvZy.svg          [39m[1m[2m 0.36 kB[22m[1m[22m[2m │ gzip:  0.22 kB[22m
+[2mdist/[22m[32mpricing.html                                  [39m[1m[2m19.37 kB[22m[1m[22m[2m │ gzip:  4.30 kB[22m
+[2mdist/[22m[32mblog.html                                     [39m[1m[2m19.78 kB[22m[1m[22m[2m │ gzip:  4.40 kB[22m
+[2mdist/[22m[32mcontribute.html                               [39m[1m[2m24.70 kB[22m[1m[22m[2m │ gzip:  5.60 kB[22m
+[2mdist/[22m[32msecurity-intelligence-graph.html              [39m[1m[2m27.12 kB[22m[1m[22m[2m │ gzip:  6.28 kB[22m
+[2mdist/[22m[32mchangelog.html                                [39m[1m[2m27.85 kB[22m[1m[22m[2m │ gzip:  6.10 kB[22m
+[2mdist/[22m[32mwhy-bellu-code-is-different.html              [39m[1m[2m29.15 kB[22m[1m[22m[2m │ gzip:  7.44 kB[22m
+[2mdist/[22m[32mbellu-scan-unified-security-scanner.html      [39m[1m[2m34.47 kB[22m[1m[22m[2m │ gzip: 10.42 kB[22m
+[2mdist/[22m[32mindex.html                                    [39m[1m[2m60.82 kB[22m[1m[22m[2m │ gzip: 18.28 kB[22m
+[2mdist/[22m[35massets/main-BNWJ7Zcm.css                      [39m[1m[2m 0.46 kB[22m[1m[22m[2m │ gzip:  0.23 kB[22m
+[2mdist/[22m[35massets/header-D0pNNszk.css                    [39m[1m[2m47.69 kB[22m[1m[22m[2m │ gzip: 10.21 kB[22m
+[2mdist/[22m[36massets/pricing-DeT96nYc.js                    [39m[1m[2m 0.14 kB[22m[1m[22m[2m │ gzip:  0.14 kB[22m
+[2mdist/[22m[36massets/changelog-D15dRS5l.js                  [39m[1m[2m 1.08 kB[22m[1m[22m[2m │ gzip:  0.60 kB[22m
+[2mdist/[22m[36massets/pricing-U0-MZGAX.js                    [39m[1m[2m 1.47 kB[22m[1m[22m[2m │ gzip:  0.81 kB[22m
+[2mdist/[22m[36massets/securityIntelligenceGraph-ADTX8yBA.js  [39m[1m[2m 1.96 kB[22m[1m[22m[2m │ gzip:  1.00 kB[22m
+[2mdist/[22m[36massets/header-BFY96VHo.js                     [39m[1m[2m 2.00 kB[22m[1m[22m[2m │ gzip:  0.95 kB[22m
+[2mdist/[22m[36massets/blog-AFJWabJ7.js                       [39m[1m[2m 6.30 kB[22m[1m[22m[2m │ gzip:  2.85 kB[22m
+[2mdist/[22m[36massets/main-Cx81xiTo.js                       [39m[1m[2m47.54 kB[22m[1m[22m[2m │ gzip: 16.22 kB[22m
+[32m✓ built in 861ms[39m
