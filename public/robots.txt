@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bellucode-landing-site.vercel.app/sitemap.xml
+Sitemap: https://code.belluai.com/sitemap.xml
