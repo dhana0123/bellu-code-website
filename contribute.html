@@ -29,21 +29,12 @@
     <title>Contribute — Bellu Code</title>
   </head>
   <body>
-    <script>try{if(localStorage.getItem("bellu-theme")==="dark")document.body.classList.add("dark-theme")}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("bellu-theme");if(t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.body.classList.add("dark-theme")}catch(e){}</script>
     <header class="site-header" id="top">
-      <div class="alpha-banner" id="alpha-banner" role="region" aria-label="Alpha release notice">
-        <p class="container">
-          <span class="alpha-tag">Alpha</span>
-          <span class="alpha-text">Bellu Code is in alpha. Expect some bugs: we're fixing things actively.</span>
-          <a href="https://github.com/dhana0123/bellu-code/issues" target="_blank" rel="noopener noreferrer">Report a bug ↗</a>
-          <a href="https://github.com/dhana0123/bellu-code/pulls" target="_blank" rel="noopener noreferrer">Open a PR ↗</a>
-          <button class="alpha-close" type="button" aria-label="Dismiss alpha notice">×</button>
-        </p>
-      </div>
       <nav class="nav-shell container" aria-label="Main navigation">
         <a class="brand" href="/#top" aria-label="Bellu Code home">
-          <img class="brand-logo brand-logo-light" src="/src/images/logo-label-mono-light.svg" alt="" width="602" height="108" />
-          <img class="brand-logo brand-logo-dark" src="/src/images/logo-label-mono-dark.svg" alt="" width="602" height="108" />
+          <img class="brand-logo brand-logo-light" src="/src/images/logo-label-whtie-theme.svg" alt="" width="602" height="108" />
+          <img class="brand-logo brand-logo-dark" src="/src/images/logo-label-black-theme.svg" alt="" width="602" height="108" />
         </a>
         <div class="nav-links" id="primary-links">
           <details class="nav-dropdown">
@@ -165,14 +156,14 @@
 
     <footer class="footer" id="footer">
       <div class="footer-main container">
-        <div class="footer-brand"><a class="footer-logo-link" href="/#top" aria-label="Bellu Code home"><img class="footer-logo" src="/src/images/only-logo-square-mono.svg" alt="" width="40" height="40" /></a></div>
+        <div class="footer-brand"><a class="footer-logo-link" href="/#top" aria-label="Bellu Code home"><img class="footer-logo" src="/src/images/only-logo-square.svg" alt="" width="40" height="40" /></a></div>
         <div class="footer-column"><b>Product</b><a href="/#about">About</a><a href="/security-intelligence-graph.html">Security graph</a><a href="/changelog.html">Changelog</a><a href="/blog.html">Blogs</a><a href="/pricing.html">Pricing</a><a href="/contribute.html">Contribute</a></div>
         <div class="footer-column"><b>Projects</b><a href="/#about">Bellu Code</a><a href="/security-intelligence-graph.html">Security Knowledge Graph</a></div>
         <div class="footer-column"><b>Company</b><a href="https://belluai.com" target="_blank" rel="noopener noreferrer">Bellu AI</a><a href="/#vision">Vision</a><a href="https://belluai.com/terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</a><a href="https://belluai.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a><a href="https://belluai.com/dpa" target="_blank" rel="noopener noreferrer">Data Processing Agreement</a></div>
         <div class="footer-column"><b>Open source</b><a href="https://github.com/dhana0123/bellu-code" target="_blank" rel="noopener noreferrer"><svg class="ic ic-gh" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a><a href="https://github.com/dhana0123/bellu-code/issues" target="_blank" rel="noopener noreferrer">Report a bug</a><a href="https://github.com/dhana0123/bellu-code/pulls" target="_blank" rel="noopener noreferrer">Open a PR</a></div>
       </div>
       <div class="footer-bottom container"><span>© <span id="year"></span> Bellu Code</span><div class="footer-controls"><label class="sr-only" for="language">Language</label><select id="language" aria-label="Language"><option>EN</option><option>ES</option><option>FR</option></select></div></div>
-      <div class="footer-wordmark container" aria-hidden="true"><img src="/src/images/logo-label-mono-dark.svg" alt="" width="602" height="108" loading="lazy" /></div>
+      <div class="footer-wordmark container" aria-hidden="true"><img src="/src/images/logo-label-black-theme.svg" alt="" width="602" height="108" loading="lazy" /></div>
     </footer>
         <script type="module" src="/src/changelog.js"></script>
   </body>

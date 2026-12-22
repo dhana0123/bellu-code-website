@@ -1,4 +1,4 @@
-import "./changelog.js"; // shared header, theme, alpha banner, menu, footer year and reveal
+import "./changelog.js"; // shared header, theme, menu, footer year and reveal
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ISO = Math.tan(Math.PI / 6); // isometric slope, same angle as the landing page blocks

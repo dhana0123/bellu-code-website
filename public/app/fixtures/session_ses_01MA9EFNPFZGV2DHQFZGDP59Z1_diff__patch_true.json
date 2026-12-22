@@ -1,0 +1,1 @@
+{"status":200,"body":"{\"mode\":\"git\",\"files\":[{\"path\":\"/Users/dev/bellu-code-next/go.mod\",\"status\":\"modified\",\"additions\":1,\"deletions\":1,\"patch\":\"--- a/Users/dev/bellu-code-next/go.mod\\n+++ b/Users/dev/bellu-code-next/go.mod\\n@@ -50,1 +50,1 @@\\n-\\tgolang.org/x/net v0.62.0\\n+\\tgolang.org/x/net v0.64.0\\n\",\"outside\":true}]}\n"}

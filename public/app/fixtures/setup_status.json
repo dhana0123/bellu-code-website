@@ -1,0 +1,1 @@
+{"status":200,"body":"{\"steps\":{\"provider\":true,\"intel\":true,\"project\":true},\"done\":3,\"providers\":1,\"projects\":3,\"intel\":{\"state\":\"disconnected\",\"skipped\":true},\"own_graph\":false,\"finished\":true,\"dismissed\":false,\"source\":{\"kind\":\"basic\",\"label\":\"Basic · OSV\"},\"online_lookups\":true}\n"}

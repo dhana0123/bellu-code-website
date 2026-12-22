@@ -1,0 +1,1 @@
+{"status":200,"body":"{\"bskgKey\":{\"configured\":false,\"last4\":\"\",\"persistent\":false},\"bskgReachable\":false,\"bskgUrl\":\"\",\"dataAgeHours\":0,\"dbInstalled\":false,\"graphEnabled\":true,\"lastGap\":null,\"mode\":\"db\",\"stale\":false,\"staleLimitHours\":168}\n"}

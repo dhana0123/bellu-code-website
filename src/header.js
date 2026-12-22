@@ -1,4 +1,6 @@
 // Hide the sticky header while scrolling down, show it again on any scroll up.
+// While the "Security, in your workflow" card fills the screen the header stays
+// hidden in both directions, so the app screen gets the whole viewport.
 // It stays visible near the top of the page, while the mobile menu or a nav
 // dropdown is open, and while focus is inside the header (keyboard users).
 const header = document.querySelector(".site-header");
@@ -8,6 +10,14 @@ if (header) {
   const THRESHOLD = 12;  // ignore small scroll jitter so the header doesn't flicker
   let lastY = window.scrollY;
   let ticking = false;
+  const workflow = document.querySelector("#security .explorer-card");
+
+  // The workflow card covers the middle of the viewport.
+  const inWorkflow = () => {
+    if (!workflow) return false;
+    const rect = workflow.getBoundingClientRect();
+    return rect.top < window.innerHeight * 0.5 && rect.bottom > window.innerHeight * 0.5;
+  };
 
   const keepOpen = () =>
     header.querySelector('.menu-toggle[aria-expanded="true"]') ||
@@ -17,6 +27,11 @@ if (header) {
   const update = () => {
     ticking = false;
     const y = window.scrollY;
+    if (inWorkflow() && !keepOpen()) {
+      header.classList.add("is-hidden");
+      lastY = y;
+      return;
+    }
     const delta = y - lastY;
     if (Math.abs(delta) < THRESHOLD) return;
     const hide = delta > 0 && y > TOP_ZONE && !keepOpen();

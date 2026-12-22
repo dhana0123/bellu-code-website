@@ -1,0 +1,1 @@
+{"status":200,"body":"{\"model\":\"anthropic/claude-sonnet-4-6\",\"provider\":\"anthropic\",\"limit\":1000000,\"input\":438923,\"output\":2962,\"reasoning\":0,\"cache_read\":281447,\"cache_write\":157310,\"user_messages\":26,\"assistant_messages\":25,\"cost\":0.42755709999999997,\"created\":1797760997071,\"last_activity\":1797951200722}\n"}

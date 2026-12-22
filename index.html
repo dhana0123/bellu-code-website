@@ -63,21 +63,12 @@
     <title>Security-First Open-Source Coding Agent | Build Secure Software</title>
   </head>
   <body>
-    <script>try{if(localStorage.getItem("bellu-theme")==="dark")document.body.classList.add("dark-theme")}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("bellu-theme"),d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.body.classList.add("dark-theme");localStorage.setItem("bellucode-color-scheme",d?"dark":"light")}catch(e){}</script>
     <header class="site-header" id="top">
-      <div class="alpha-banner" id="alpha-banner" role="region" aria-label="Alpha release notice">
-        <p class="container">
-          <span class="alpha-tag">Alpha</span>
-          <span class="alpha-text">Bellu Code is in alpha. Expect some bugs: we're fixing things actively.</span>
-          <a href="https://github.com/dhana0123/bellu-code/issues" target="_blank" rel="noopener noreferrer">Report a bug ↗</a>
-          <a href="https://github.com/dhana0123/bellu-code/pulls" target="_blank" rel="noopener noreferrer">Open a PR ↗</a>
-          <button class="alpha-close" type="button" aria-label="Dismiss alpha notice">×</button>
-        </p>
-      </div>
       <nav class="nav-shell container" aria-label="Main navigation">
         <a class="brand" href="#top" aria-label="Bellu Code home">
-          <img class="brand-logo brand-logo-light" src="/src/images/logo-label-mono-light.svg" alt="" width="602" height="108" />
-          <img class="brand-logo brand-logo-dark" src="/src/images/logo-label-mono-dark.svg" alt="" width="602" height="108" />
+          <img class="brand-logo brand-logo-light" src="/src/images/logo-label-whtie-theme.svg" alt="" width="602" height="108" />
+          <img class="brand-logo brand-logo-dark" src="/src/images/logo-label-black-theme.svg" alt="" width="602" height="108" />
         </a>
         <div class="nav-links" id="primary-links">
           <details class="nav-dropdown">
@@ -104,15 +95,15 @@
 
     <main>
       <section class="hero container">
-        <h1>Build Secure Software with an Open-Source AI Coding Agent.</h1>
+        <h1>Security-First Open-Source AI Coding Agent.</h1>
 
         <div class="hero-stage">
           <svg class="hero-grid" id="hero-grid" viewBox="0 0 1400 640" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"></svg>
 
           <div class="hero-intro">
-            <p class="hero-description">Bellu Code is an open-source AI coding agent built to go beyond code generation. With intelligent coding capabilities and global security intelligence, Bellu Code helps developers understand their code, discover vulnerabilities, and build secure software from the start.</p>
+            <p class="hero-description">Bellu Code is an open-source AI coding agent built to go beyond code generation. With intelligent coding capabilities and global security intelligence, Bellu Code helps developers understand their code, discover vulnerabilities, and get secure code generation from the start.</p>
             <div class="hero-actions">
-              <a class="button button-dark button-arrow" href="#download">Download for Windows <span aria-hidden="true">↓</span></a>
+              <a class="button button-dark button-arrow" href="#download" data-os-download>Download for <span class="os-name">Windows</span> <span aria-hidden="true">↓</span></a>
               <a class="button button-outline button-arrow" href="https://github.com/dhana0123/bellu-code" target="_blank" rel="noopener noreferrer"><svg class="ic ic-gh" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>Explore GitHub <span aria-hidden="true">↗</span></a>
             </div>
           </div>
@@ -125,54 +116,12 @@
             </div>
           </div>
 
-          <!-- Desktop app preview, built in HTML (not a screenshot). -->
-          <div class="app-frame" role="img" aria-label="Bellu Code desktop app: a session listing the available subagents">
-          <div class="app-window">
-            <aside class="app-side" aria-hidden="true">
-              <nav class="app-menu">
-                <span><i class="ico ico-home"></i>Home<i class="ico ico-panel"></i></span>
-                <span><i class="ico ico-search"></i>Search sessions</span>
-                <span><i class="ico ico-shield"></i>Security<i class="ico ico-caret"></i></span>
-                <span><i class="ico ico-pen"></i>New session</span>
-              </nav>
-              <p class="app-side-label">Recent</p>
-              <ul class="app-sessions">
-                <li class="is-active"><b class="badge b-green">B</b><span>Available subagents<small>bellucode <em>⑂</em></small></span><time>5h</time></li>
-                <li><b class="badge b-blue">B</b><span>Bellu Code plugin setup<small>bellucode</small></span><time>2d</time></li>
-                <li><b class="badge b-green">B</b><span>Available subagent types<small>bellucode <em>⑂</em></small></span><time>2d</time></li>
-                <li><b class="badge b-green">B</b><span>Greeting<small>bellucode <em>⑂</em></small></span><time>3d</time></li>
-                <li><b class="badge b-purple">G</b><span>Greeting<small>generated</small></span><time>10d</time></li>
-                <li><b class="badge b-green">B</b><span>Change the game to playground<small>bellucode <em>⑂</em></small></span><time>11d</time></li>
-                <li><b class="badge b-red">G</b><span>Greeting<small>go</small></span><time>11d</time></li>
-                <li><b class="badge b-purple">G</b><span>Test message<small>generated</small></span><time>11d</time></li>
-              </ul>
-            </aside>
-            <div class="app-main" aria-hidden="true">
-              <header class="app-top">
-                <span class="app-crumb"><b class="badge b-green">B</b>bellucode <i>/</i> <strong>Available subagents</strong> <i>···</i></span>
-                <span class="app-meta"><i class="ring"></i>19k · $0.00</span>
-              </header>
-              <div class="app-thread">
-                <p class="msg-user">What subagents do you have access to?</p>
-                <div class="msg-agent">
-                  <p>I have four subagents:</p>
-                  <ul>
-                    <li><b>explore</b>: Fast codebase exploration. It finds files by pattern, searches code for keywords, and answers questions about how the code works.</li>
-                    <li><b>general</b>: A general-purpose agent for complex research and multi-step tasks. It can run several units of work in parallel.</li>
-                    <li><b>seek</b>: Looks up known CVEs and fix commits for weaknesses a task might introduce. I'd use it before writing or reviewing security-sensitive code.</li>
-                    <li><b>translator</b>: Translates content into a specified locale while keeping technical terms intact.</li>
-                  </ul>
-                </div>
-                <p class="msg-label">Updates</p>
-                <p class="msg-user">hi</p>
-                <p class="msg-agent">Hi! What can I help you with in <code>/home/ubuntu/bellucode</code>?</p>
-              </div>
-              <div class="app-composer">
-                <p>Ask anything, / for commands, @ for context…</p>
-                <div class="app-composer-bar"><span><i>⌗</i> Anthropic <i>/</i> Claude Haiku 5.5 <i>⌄</i></span><b class="send">↑</b></div>
-              </div>
-            </div>
-          </div>
+          <!-- The real Bellu Code web app (bellu-code-next build in public/app) running on static data. -->
+          <div class="app-frame app-frame-live" id="hero-app">
+            <iframe class="app-live" src="/app/index.html?page=session/ses_01MA9EFNPFZGV2DHQFZGDP59Z1" title="Bellu Code app with a running session. Try it: the sidebar links open Scanners, BOM and Findings." loading="eager"></iframe>
+            <!-- Demo cursor: moves through the app and clicks its links until you use the app yourself. -->
+            <svg class="demo-cursor" id="demo-cursor" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M5 3 L5 26 L11.5 20 L15.5 29.5 L20 27.5 L16 18.5 L25 18.5 Z" fill="#0a0a0a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+            <p class="demo-hint" id="demo-hint">Demo running · move your mouse here to try it</p>
           </div>
         </div>
 
@@ -190,7 +139,7 @@
       </section>
 
       <section class="manifesto container" data-reveal>
-        <p>Bellu Code goes beyond code generation. It pairs intelligent coding with global security intelligence, so you can understand your code, discover vulnerabilities, and build secure software from the start.</p>
+        <p>Secure code, from the first line. Bellu Code generates code and checks it against known vulnerabilities as you work.</p>
       </section>
 
       <div class="halftone" aria-hidden="true"></div>
@@ -223,7 +172,6 @@
         <div class="explorer-card container">
           <nav class="explorer-list" aria-label="Security workflow stages and features" data-lenis-prevent></nav>
           <article class="explorer-detail" role="tabpanel" aria-live="polite">
-            <svg class="explorer-scene" id="explorer-scene" aria-hidden="true" focusable="false"></svg>
             <div class="explorer-detail-content">
               <header class="explorer-detail-header">
                 <div><p class="eyebrow" id="explorer-stage-label">DISCOVER</p><h3 id="explorer-title">Dependency inventory</h3></div>
@@ -232,20 +180,8 @@
               <p class="explorer-description" id="explorer-description"></p>
               <div class="security-screen-frame">
                 <div class="security-screen-bar"><span class="screen-mark" aria-hidden="true">B</span><span>Bellu Code <span class="screen-divider">/</span> <span id="screen-section-name">Security</span></span><span class="sample-label">SAMPLE DATA</span></div>
-                <div class="security-screen-body">
-                  <div class="screen-toolbar">
-                    <label class="screen-search"><span aria-hidden="true">⌕</span><input id="finding-search" type="search" placeholder="Search findings" aria-label="Search findings"></label>
-                    <label class="group-control">Group by <select id="group-by" aria-label="Group findings by"><option value="priority">Priority</option><option value="source">Source</option><option value="status">Status</option></select></label>
-                    <button class="filter-toggle" type="button" aria-pressed="false">Open only</button>
-                  </div>
-                  <div class="finding-table-wrap" data-lenis-prevent>
-                    <table class="finding-table">
-                      <thead><tr><th>Finding</th><th>Source</th><th>Priority</th><th>Status</th></tr></thead>
-                      <tbody id="finding-rows"></tbody>
-                    </table>
-                    <p class="empty-findings" hidden>No findings match your search.</p>
-                  </div>
-                  <p class="finding-selection" aria-live="polite">Select a row to inspect the finding.</p>
+                <div class="security-screen-body security-screen-live">
+                  <iframe class="explorer-app" id="explorer-app" src="/app/index.html?page=security/bom&amp;nav=0" title="Bellu Code app: the page for the selected feature" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
               </div>
             </div>
@@ -253,7 +189,8 @@
         </div>
       </section>
 
-      <section class="section container sources-section" id="sources" aria-labelledby="sources-title">
+      <!-- In progress: the integrations section is hidden until the connectors ship. Remove `hidden` to show it. -->
+      <section class="section container sources-section" id="sources" aria-labelledby="sources-title" hidden>
         <header class="sources-head" data-reveal>
           <p class="tag">Integrations</p>
           <h2 id="sources-title">Connect your stack. Unify your security.</h2>
@@ -344,46 +281,46 @@
           <h2>Changelog</h2>
         </header>
         <div class="changelog-grid">
-          <a class="change-row" data-kind="improved" href="/changelog.html#fresh-threat-data" data-reveal>
-            <time datetime="2026-11-27">Nov 27, 2026</time>
+          <a class="change-row" data-kind="new" href="/changelog.html#desktop-updates" data-reveal>
+            <time datetime="2026-12-22">Dec 22, 2026</time>
+            <span class="update-tag">New</span>
+            <div class="change-text"><h3>The desktop app updates itself</h3><p>It installs new versions from GitHub releases.</p></div>
+            <span class="change-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="change-row" data-kind="improved" href="/changelog.html#desktop-window-bar" data-reveal>
+            <time datetime="2026-12-22">Dec 22, 2026</time>
             <span class="update-tag">Improved</span>
-            <div class="change-text"><h3>Always-fresh threat data</h3><p>The app keeps its vulnerability data up to date.</p></div>
+            <div class="change-text"><h3>Desktop window bar and shell fixes</h3><p>A new window bar, and no more stuck Thinking state.</p></div>
             <span class="change-arrow" aria-hidden="true">→</span>
           </a>
-          <a class="change-row" data-kind="new" href="/changelog.html#inventory" data-reveal>
-            <time datetime="2026-11-26">Nov 26, 2026</time>
+          <a class="change-row" data-kind="new" href="/changelog.html#intel-signin" data-reveal>
+            <time datetime="2026-12-21">Dec 21, 2026</time>
             <span class="update-tag">New</span>
-            <div class="change-text"><h3>AI and cloud inventory</h3><p>A list of the AI models, packages and cloud resources you use.</p></div>
+            <div class="change-text"><h3>Sign in to Bellu Intel</h3><p>Sign in through your browser, with Findings in the main nav.</p></div>
             <span class="change-arrow" aria-hidden="true">→</span>
           </a>
-          <a class="change-row" data-kind="new" href="/changelog.html#live-protection" data-reveal>
-            <time datetime="2026-11-26">Nov 26, 2026</time>
+          <a class="change-row" data-kind="new" href="/changelog.html#setup-vuln-sources" data-reveal>
+            <time datetime="2026-12-21">Dec 21, 2026</time>
             <span class="update-tag">New</span>
-            <div class="change-text"><h3>Live protection</h3><p>A runtime sensor watches for risky activity and flags it.</p></div>
+            <div class="change-text"><h3>Guided setup and vulnerability sources</h3><p>A first-run flow for Intel login and vulnerability sources.</p></div>
             <span class="change-arrow" aria-hidden="true">→</span>
           </a>
-          <a class="change-row" data-kind="improved" href="/changelog.html#more-clouds" data-reveal>
-            <time datetime="2026-11-26">Nov 26, 2026</time>
-            <span class="update-tag">Improved</span>
-            <div class="change-text"><h3>More clouds</h3><p>Cloud scanning now covers multiple cloud providers.</p></div>
-            <span class="change-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="change-row" data-kind="improved" href="/changelog.html#desktop-web" data-reveal>
-            <time datetime="2026-11-25">Nov 25, 2026</time>
-            <span class="update-tag">Improved</span>
-            <div class="change-text"><h3>Same experience on desktop and web</h3><p>The desktop app and the web app now work the same way.</p></div>
-            <span class="change-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="change-row" data-kind="new" href="/changelog.html#scanners" data-reveal>
-            <time datetime="2026-11-25">Nov 25, 2026</time>
+          <a class="change-row" data-kind="new" href="/changelog.html#findings-scanners" data-reveal>
+            <time datetime="2026-12-20">Dec 20, 2026</time>
             <span class="update-tag">New</span>
-            <div class="change-text"><h3>First security scanners</h3><p>The first built-in scanners to check your projects.</p></div>
+            <div class="change-text"><h3>Findings, Scanners and a bigger dock</h3><p>New screens, plus terminal, files and changes tabs.</p></div>
             <span class="change-arrow" aria-hidden="true">→</span>
           </a>
-          <a class="change-row" data-kind="new" href="/changelog.html#check-first" data-reveal>
-            <time datetime="2026-11-22">Nov 22, 2026</time>
+          <a class="change-row" data-kind="new" href="/changelog.html#projects-customize" data-reveal>
+            <time datetime="2026-12-19">Dec 19, 2026</time>
             <span class="update-tag">New</span>
-            <div class="change-text"><h3>Know before you change code</h3><p>Your code is checked against known weaknesses before any edit.</p></div>
+            <div class="change-text"><h3>Projects and the Customize page</h3><p>Work in several projects at once and tailor the app.</p></div>
+            <span class="change-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="change-row" data-kind="new" href="/changelog.html#skills-mcp-context" data-reveal>
+            <time datetime="2026-12-19">Dec 19, 2026</time>
+            <span class="update-tag">New</span>
+            <div class="change-text"><h3>Skills, MCP and context in the composer</h3><p>Pick skills, MCP servers and context from the message box.</p></div>
             <span class="change-arrow" aria-hidden="true">→</span>
           </a>
         </div>
@@ -431,7 +368,7 @@
               <p>Sessions, tabs, diffs and extensions on macOS, Windows and Linux.</p>
             </div>
             <svg class="download-art" data-art="desktop" aria-hidden="true" focusable="false"></svg>
-            <a class="download-cta" href="https://github.com/dhana0123/bellu-code/releases" target="_blank" rel="noopener noreferrer">Download for Windows <span aria-hidden="true">&#9656;</span></a>
+            <a class="download-cta" href="https://github.com/dhana0123/bellu-code/releases" target="_blank" rel="noopener noreferrer" data-os-download>Download for <span class="os-name">Windows</span> <span aria-hidden="true">&#9656;</span></a>
           </article>
           <article class="download-card" data-kind="terminal">
             <div class="download-card-head">
@@ -479,14 +416,14 @@
 
     <footer class="footer" id="footer">
       <div class="footer-main container">
-        <div class="footer-brand"><a class="footer-logo-link" href="#top" aria-label="Bellu Code home"><img class="footer-logo" src="/src/images/only-logo-square-mono.svg" alt="" width="40" height="40" /></a></div>
+        <div class="footer-brand"><a class="footer-logo-link" href="#top" aria-label="Bellu Code home"><img class="footer-logo" src="/src/images/only-logo-square.svg" alt="" width="40" height="40" /></a></div>
         <div class="footer-column"><b>Product</b><a href="#about">About</a><a href="/security-intelligence-graph.html">Security graph</a><a href="/changelog.html">Changelog</a><a href="/blog.html">Blogs</a><a href="/pricing.html">Pricing</a><a href="/contribute.html">Contribute</a></div>
         <div class="footer-column"><b>Projects</b><a href="#about">Bellu Code</a><a href="/security-intelligence-graph.html">Security Knowledge Graph</a></div>
         <div class="footer-column"><b>Company</b><a href="https://belluai.com" target="_blank" rel="noopener noreferrer">Bellu AI</a><a href="#vision">Vision</a><a href="https://belluai.com/terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</a><a href="https://belluai.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a><a href="https://belluai.com/dpa" target="_blank" rel="noopener noreferrer">Data Processing Agreement</a></div>
         <div class="footer-column"><b>Open source</b><a href="https://github.com/dhana0123/bellu-code" target="_blank" rel="noopener noreferrer"><svg class="ic ic-gh" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a><a href="https://github.com/dhana0123/bellu-code/issues" target="_blank" rel="noopener noreferrer">Report a bug</a><a href="https://github.com/dhana0123/bellu-code/pulls" target="_blank" rel="noopener noreferrer">Open a PR</a></div>
       </div>
       <div class="footer-bottom container"><span>© <span id="year"></span> Bellu Code</span><div class="footer-controls"><label class="sr-only" for="language">Language</label><select id="language" aria-label="Language"><option>EN</option><option>ES</option><option>FR</option></select></div></div>
-      <div class="footer-wordmark container" aria-hidden="true"><img src="/src/images/logo-label-mono-dark.svg" alt="" width="602" height="108" loading="lazy" /></div>
+      <div class="footer-wordmark container" aria-hidden="true"><img src="/src/images/logo-label-black-theme.svg" alt="" width="602" height="108" loading="lazy" /></div>
     </footer>
     <script type="module" src="/src/main.js"></script>
   </body>

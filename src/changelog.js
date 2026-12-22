@@ -5,16 +5,6 @@ import "./header.js";
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-// Alpha notice: shares the dismissal flag with the landing page.
-const alphaBanner = $("#alpha-banner");
-if (alphaBanner) {
-  const key = "bellu-alpha-dismissed";
-  try { if (localStorage.getItem(key) === "1") alphaBanner.hidden = true; } catch { /* storage blocked */ }
-  $(".alpha-close", alphaBanner).addEventListener("click", () => {
-    alphaBanner.hidden = true;
-    try { localStorage.setItem(key, "1"); } catch { /* storage blocked */ }
-  });
-}
 
 const menuToggle = $(".menu-toggle");
 const setMenu = (open) => {

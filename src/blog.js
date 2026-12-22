@@ -1,4 +1,4 @@
-import "./changelog.js"; // shared header, theme, alpha banner, menu, footer year and reveal
+import "./changelog.js"; // shared header, theme, menu, footer year and reveal
 import { POSTS, artSvg } from "./posts.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);

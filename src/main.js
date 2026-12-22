@@ -4,7 +4,7 @@ import "./style.css";
 import "./theme.js";
 import "./header.js";
 import { renderPricing } from "./pricing.js";
-
+import { createRouteSwitcher, fitFrame, forwardWheel, startHeroDemo } from "./app-embed.js";
 renderPricing(document.querySelector("#price-grid"));
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -14,14 +14,14 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 // curve (fast start, long slow finish). It runs even when the OS reports
 // reduced motion, because it only follows the user's own scrolling.
 // Inner scroll areas opt out with data-lenis-prevent.
-new Lenis({
+const lenis = new Lenis({
   autoRaf: true,
   duration: 1,
   easing: (t) => 1 - (1 - t) ** 3, // easeOutCubic
   wheelMultiplier: 1,
   respectReducedMotion: false,
-  // Sticky header height (alpha banner + nav) plus a little space.
-  anchors: { offset: -112 },
+  // Sticky header (nav) height plus a little space.
+  anchors: { offset: -72 },
 });
 
 // Hero: pastel isometric floor with labelled slabs (static; animation can be
@@ -46,9 +46,9 @@ function renderHeroGrid(svg) {
   const poly = (points, fill, extra = "") => `<polygon points="${points.map((p) => p.join(",")).join(" ")}" fill="${fill}" ${extra}/>`;
   const random = seededRandom(7);
   const palette = [
-    ["#e4dbf8", 5], ["#efeaf9", 4], ["#eef1ec", 3], ["#d8f4de", 2], ["#fbd3f2", 2],
-    ["#c9b5f3", 1.2], ["#d3e4ff", 1.2], ["#ffe4c6", 1], ["#a27ce9", 0.6], ["#8fb8f8", 0.5],
-    ["#fcc58a", 0.5], ["#9fe6b0", 0.5],
+    ["#ffd9cc", 5], ["#ffe9e1", 4], ["#fff3ee", 3], ["#ffcdbb", 2], ["#ffbfa8", 2],
+    ["#ffb299", 1.2], ["#ff9d7e", 1.2], ["#ffe0d3", 1], ["#ff8660", 0.6], ["#ff7448", 0.5],
+    ["#ff6038", 0.5], ["#ffc7b3", 0.5],
   ];
   const total = palette.reduce((sum, [, weight]) => sum + weight, 0);
   const pick = () => {
@@ -77,12 +77,11 @@ function renderHeroGrid(svg) {
   ].sort((p, q) => (p.i + p.j) - (q.i + q.j));
 
   const slabMarkup = slabs.map(({ i, j, a, b, z, label, sub, hero }) => {
-    // Same treatment as the dominoes and integration boxes: light top, brand
-    // colour on one side, dark grey-green on the labelled side (white text reads well).
-    const top = hero ? "#c9b5f3" : "#e4dbf8";
-    const left = hero ? "#7c4fd6" : "#a27ce9";
+    // Light top, brand red on one side, dark on the labelled side (white text reads well).
+    const top = hero ? "#ff7448" : "#ffb299";
+    const left = hero ? "#e0381a" : "#ff8660";
     const right = hero ? "#0a0a0a" : "#1d1f1c";
-    const shadow = poly([point(i, j + b), point(i + a, j + b), point(i + a + 0.6, j + b + 0.6), point(i + 0.6, j + b + 0.6)], "rgb(80 40 160 / 18%)");
+    const shadow = poly([point(i, j + b), point(i + a, j + b), point(i + a + 0.6, j + b + 0.6), point(i + 0.6, j + b + 0.6)], "rgb(160 40 20 / 18%)");
     const faceTop = poly([point(i, j, z), point(i + a, j, z), point(i + a, j + b, z), point(i, j + b, z)], top, 'stroke="#ffffff" stroke-opacity=".5"');
     const faceLeft = poly([point(i, j + b, z), point(i + a, j + b, z), point(i + a, j + b), point(i, j + b)], left);
     const faceRight = poly([point(i + a, j + b, z), point(i + a, j, z), point(i + a, j), point(i + a, j + b)], right);
@@ -98,16 +97,6 @@ function renderHeroGrid(svg) {
   svg.innerHTML = `<g stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round">${tiles}</g>${slabMarkup}`;
 }
 
-// Alpha notice: stays closed once a visitor dismisses it.
-const alphaBanner = $("#alpha-banner");
-if (alphaBanner) {
-  const key = "bellu-alpha-dismissed";
-  try { if (localStorage.getItem(key) === "1") alphaBanner.hidden = true; } catch { /* storage blocked */ }
-  $(".alpha-close", alphaBanner).addEventListener("click", () => {
-    alphaBanner.hidden = true;
-    try { localStorage.setItem(key, "1"); } catch { /* storage blocked */ }
-  });
-}
 
 const heroGrid = $("#hero-grid");
 if (heroGrid) renderHeroGrid(heroGrid);
@@ -338,6 +327,14 @@ const downloadThemes = {
   mobile: { bg: "#fbd3f2", soft: "#f4a9e2", top: "#f9b3ea", front: "#111111", side: "#ec7fd2", ink: "#c026a3", icon: [0, 1, 0, 1, 1, 1, 0, 1, 0] },
   sdk: { bg: "#ddcbff", soft: "#c2a6fb", top: "#b48cf5", front: "#111111", side: "#9b6be8", ink: "#7c4fd6", icon: [1, 1, 0, 1, 0, 1, 0, 1, 1] },
 };
+// Dark theme: the same scenes on the app's deep tile colours, with dimmer faces and softer windows.
+// `paper` replaces white (windows, pattern lines); `lines` scales the pattern opacity.
+const downloadThemesDark = {
+  desktop: { bg: "#123020", soft: "#1b4a2f", top: "#34b46a", front: "#0a0a0a", side: "#1f8a4c", paper: "#bfe9cc", lines: 0.35 },
+  terminal: { bg: "#152848", soft: "#203d6b", top: "#5f93e6", front: "#0a0a0a", side: "#2f68c2", paper: "#c6dbff", lines: 0.35 },
+  mobile: { bg: "#3a1630", soft: "#5a2549", top: "#d77dc4", front: "#0a0a0a", side: "#b04f9c", paper: "#f6cdeb", lines: 0.35 },
+  sdk: { bg: "#271a48", soft: "#3b2a6b", top: "#9a76e6", front: "#0a0a0a", side: "#7650c9", paper: "#dccdff", lines: 0.35 },
+};
 
 // Small 3 x 3 patterned square beside each card title.
 function renderDownloadIcon(svg, kind) {
@@ -353,8 +350,12 @@ function renderDownloadIcon(svg, kind) {
 }
 
 function renderDownloadArt(svg, kind) {
-  const theme = downloadThemes[kind];
-  if (!theme) return;
+  const dark = document.body.classList.contains("dark-theme");
+  const base = downloadThemes[kind];
+  if (!base) return;
+  const theme = { paper: "#ffffff", lines: 1, ...base, ...(dark ? downloadThemesDark[kind] : {}) };
+  // The card's button takes the scene colour in the dark theme (see .download-cta in style.css).
+  svg.closest(".download-card")?.style.setProperty("--dl-accent", theme.top);
   const W = 300;
   const H = 200;
   const T = Math.tan(Math.PI / 6);
@@ -369,22 +370,22 @@ function renderDownloadArt(svg, kind) {
       const h = s * 0.866;
       return `<path d="M${pt([x, y - s])} L${pt([x + h, y - s / 2])} L${pt([x + h, y + s / 2])} L${pt([x, y + s])} L${pt([x - h, y + s / 2])} L${pt([x - h, y - s / 2])} Z M${pt([x - h, y - s / 2])} L${pt([x, y])} L${pt([x + h, y - s / 2])} M${pt([x, y])} L${pt([x, y + s])}"/>`;
     };
-    pattern = `<g fill="${theme.soft}" stroke="#ffffff" stroke-opacity="0.8" stroke-width="1">${[[40, 50, 26], [255, 40, 22], [30, 150, 20], [275, 140, 18], [210, 20, 14]].map(([x, y, s]) => ghost(x, y, s)).join("")}</g>`;
+    pattern = `<g fill="${theme.soft}" stroke="${theme.paper}" stroke-opacity="${0.8 * theme.lines}" stroke-width="1">${[[40, 50, 26], [255, 40, 22], [30, 150, 20], [275, 140, 18], [210, 20, 14]].map(([x, y, s]) => ghost(x, y, s)).join("")}</g>`;
   } else if (kind === "terminal") {
     // Rising diagonal streaks of dots.
     for (let c = -200; c < H + W; c += 26) {
       pattern += `<path d="M0 ${c.toFixed(1)} L${W} ${(c - T * W).toFixed(1)}"/>`;
     }
-    pattern = `<g fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.4" stroke-dasharray="1 7" stroke-linecap="round">${pattern}</g>`;
+    pattern = `<g fill="none" stroke="${theme.paper}" stroke-opacity="${0.85 * theme.lines}" stroke-width="1.4" stroke-dasharray="1 7" stroke-linecap="round">${pattern}</g>`;
   } else if (kind === "mobile") {
     // Even dot grid.
-    pattern = `<defs><pattern id="dl-dots-mobile" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="${theme.side}" fill-opacity="0.55"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#dl-dots-mobile)"/>`;
+    pattern = `<defs><pattern id="dl-dots-mobile" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="${theme.side}" fill-opacity="${0.55 * (theme.lines < 1 ? 0.7 : 1)}"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#dl-dots-mobile)"/>`;
   } else {
     // Thin white isometric grid.
     for (let c = -W; c < H + W; c += 22) {
       pattern += `<path d="M0 ${c.toFixed(1)} L${W} ${(c + T * W).toFixed(1)}M0 ${c.toFixed(1)} L${W} ${(c - T * W).toFixed(1)}"/>`;
     }
-    pattern = `<g stroke="#ffffff" stroke-opacity="0.6" stroke-width="1">${pattern}</g>`;
+    pattern = `<g stroke="${theme.paper}" stroke-opacity="${0.6 * theme.lines}" stroke-width="1">${pattern}</g>`;
   }
 
   // The block. (x, y) is the front corner of the top face; the body hangs below.
@@ -407,7 +408,7 @@ function renderDownloadArt(svg, kind) {
       const a1 = (i + 0.86) / 4;
       const b0 = (j + 0.14) / 4;
       const b1 = (j + 0.86) / 4;
-      const fill = darkCells.has(i * 3 + j) ? theme.front : "#ffffff";
+      const fill = darkCells.has(i * 3 + j) ? theme.front : theme.paper;
       windows += poly([onRight(a0, b0), onRight(a1, b0), onRight(a1, b1), onRight(a0, b1)], fill);
     }
   }
@@ -432,21 +433,38 @@ function renderDownloadArt(svg, kind) {
 }
 
 $$("[data-icon]").forEach((svg) => renderDownloadIcon(svg, svg.dataset.icon));
-$$("[data-art]").forEach((svg) => renderDownloadArt(svg, svg.dataset.art));
+const renderAllDownloadArt = () => $$("[data-art]").forEach((svg) => renderDownloadArt(svg, svg.dataset.art));
+renderAllDownloadArt();
+// Redraw the card art when the theme changes (theme.js toggles body.dark-theme).
+new MutationObserver(renderAllDownloadArt).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
 const sourcesScene = $("#sources-scene");
 const sourceList = $("#source-list");
-if (sourcesScene && sourceList) renderSourcesScene(sourcesScene, sourceList);
+// The integrations section is hidden while it is in progress; its scene (and animation) is only drawn when shown.
+if (sourcesScene && sourceList && !sourcesScene.closest("[hidden]")) renderSourcesScene(sourcesScene, sourceList);
 
-// Scale the 1024px-wide app preview to its frame so it keeps the reference
-// screenshot's proportions at every screen width.
-const appFrame = $(".app-frame");
-if (appFrame) {
-  const fitApp = () => appFrame.style.setProperty("--app-scale", String(appFrame.clientWidth / 1024));
-  fitApp();
-  if ("ResizeObserver" in window) new ResizeObserver(fitApp).observe(appFrame);
-  else window.addEventListener("resize", fitApp, { passive: true });
+// The hero and the product explorer embed the real app (public/app) with static data.
+// Each frame is laid out at a fixed desktop size and scaled to its container.
+const HERO_SESSION = "ses_01MA9EFNPFZGV2DHQFZGDP59Z1";
+const HERO_LAYOUT_WIDTH = 1280;
+const EXPLORER_LAYOUT_WIDTH = 1024;
+const heroApp = $("#hero-app");
+if (heroApp) {
+  fitFrame(heroApp, HERO_LAYOUT_WIDTH);
+  startHeroDemo({
+    container: heroApp,
+    frame: $("iframe", heroApp),
+    cursor: $("#demo-cursor"),
+    hint: $("#demo-hint"),
+    session: HERO_SESSION,
+    layoutWidth: HERO_LAYOUT_WIDTH,
+  });
 }
+const explorerApp = $("#explorer-app");
+const explorerScreen = $(".security-screen-live");
+if (explorerScreen) fitFrame(explorerScreen, EXPLORER_LAYOUT_WIDTH);
+const showFeaturePage = explorerApp ? createRouteSwitcher(explorerApp) : () => {};
+forwardWheel(lenis);
 
 $(".menu-toggle").addEventListener("click", (event) => {
   const button = event.currentTarget;
@@ -464,64 +482,67 @@ $$(".nav-links a").forEach((link) => {
   });
 });
 
-const securityStages = {
+// Features of the product explorer. `built: false` marks a feature the app does not have yet: it stays out of
+// the list until it ships. Set SHOW_UNBUILT_FEATURES to true to preview the full list.
+const SHOW_UNBUILT_FEATURES = false;
+// `page` is the app route shown in the card (public/app, static data); its `item` query opens the right dock on
+// that finding or package. `dock` names an element to click once the page shows (the Logs or Changes tab).
+const allSecurityStages = {
   discover: {
     label: "Discover",
     features: [
-      { id: "dependency-inventory", title: "Dependency inventory", description: "See the packages in your project and review sample findings from a single searchable view." },
-      { id: "code-analysis", title: "Code analysis", description: "Explore code findings, group related results, and focus on the issues that need attention." },
-      { id: "secret-discovery", title: "Secret discovery", description: "Review potential secrets with filters that help narrow the list to unresolved findings." },
+      { id: "dependency-inventory", page: "security/bom?item=" + encodeURIComponent("pkg:cargo/adler2@2.0.1") + "", built: true, title: "Dependency inventory", description: "Every package in your project with its version, ecosystem and license, from the SBOM bellu-scan builds." },
+      { id: "code-analysis", page: "security/findings?type=code_vulnerability&item=066fb2f903a93e7465ab13a83d179f8d", built: true, title: "Code analysis", description: "Data-flow analysis finds injection, path traversal and request forgery in your own code." },
+      { id: "secret-discovery", page: "security/findings?type=secret&item=000606ef8c63fb32f4c31a4230209a8f", built: true, title: "Secret discovery", description: "API keys, tokens and passwords found in files and git history, with the values redacted." },
     ],
   },
   assess: {
     label: "Assess",
     features: [
-      { id: "risk-prioritization", title: "Risk prioritization", description: "Compare finding priorities and statuses to decide what your team should review first." },
-      { id: "exposure-context", title: "Exposure context", description: "Organize sample findings by source and inspect their current review status." },
-      { id: "impact-review", title: "Impact review", description: "Search and group findings to understand where a potential issue appears." },
+      { id: "risk-prioritization", page: "security/findings?severity=critical&item=0d49de86d3fb4e152b312bb9ce8a8184", built: true, title: "Risk prioritization", description: "Filter findings by severity to see what to review first." },
+      { id: "exposure-context", page: "security/bom?tab=cloudbom", built: false, title: "Exposure context", description: "Organize sample findings by source and inspect their current review status." },
+      { id: "impact-review", page: "security/findings?type=vulnerability&item=02e25609eb629d6aa4d3d3fd76bb1e8e", built: true, title: "Impact review", description: "Known CVEs in your dependencies, with the affected package and the version that fixes it." },
     ],
   },
   prevent: {
     label: "Prevent",
     features: [
-      { id: "secure-workflows", title: "Secure workflows", description: "Review sample checks alongside their source and priority before changes move forward." },
-      { id: "policy-checks", title: "Policy checks", description: "Filter review items by status and organize them around the signal that matters to you." },
-      { id: "change-review", title: "Change review", description: "Search the sample queue and select a row to inspect its summary." },
+      { id: "secure-workflows", page: "security/scanners", built: false, title: "Secure workflows", description: "Review sample checks alongside their source and priority before changes move forward." },
+      { id: "policy-checks", page: "security/findings?type=misconfiguration&item=001be1a5d67ba10deedc8fdd74f7de94", built: true, title: "Policy checks", description: "Infrastructure-as-code checks flag misconfigurations in Terraform, Kubernetes, Docker and cloud templates." },
+      { id: "change-review", page: "security/scanners", built: false, title: "Change review", description: "Search the sample queue and select a row to inspect its summary." },
     ],
   },
   detect: {
     label: "Detect",
     features: [
-      { id: "continuous-monitoring", title: "Continuous monitoring", description: "Explore a sample findings queue and quickly narrow it to open items." },
-      { id: "alert-triage", title: "Alert triage", description: "Group sample alerts by priority, source, or status to make review easier." },
-      { id: "anomaly-review", title: "Anomaly review", description: "Select a finding to highlight it, or search for a particular source or issue." },
+      { id: "continuous-monitoring", page: "security/scanners", dock: { selector: 'button[aria-label="Logs of bellu-ai-cyber"]' }, built: true, title: "Continuous monitoring", description: "Scanners run on each project, with auto-scan and live progress for every engine." },
+      { id: "alert-triage", page: "security/findings?severity=high", built: false, title: "Alert triage", description: "Group sample alerts by priority, source, or status to make review easier." },
+      { id: "anomaly-review", page: "security/findings", built: false, title: "Anomaly review", description: "Select a finding to highlight it, or search for a particular source or issue." },
     ],
   },
   manage: {
     label: "Manage",
     features: [
-      { id: "findings-overview", title: "Findings overview", description: "Keep a searchable view of sample findings with flexible grouping and status filters." },
-      { id: "team-ownership", title: "Team ownership", description: "Organize sample work by finding source and review state." },
-      { id: "security-posture", title: "Security posture", description: "Use the sample queue to review priority distribution and open items." },
+      { id: "findings-overview", page: "security/findings?item=0d49de86d3fb4e152b312bb9ce8a8184", built: true, title: "Findings overview", description: "All findings of all projects in one list, grouped by status, with severity, location and age." },
+      { id: "team-ownership", page: "security/findings?status=open", built: false, title: "Team ownership", description: "Organize sample work by finding source and review state." },
+      { id: "security-posture", page: "security/bom?tab=aibom", built: false, title: "Security posture", description: "Use the sample queue to review priority distribution and open items." },
     ],
   },
   fix: {
     label: "Fix",
     features: [
-      { id: "guided-remediation", title: "Guided remediation", description: "Find an open item, inspect its sample summary, and keep the review focused." },
-      { id: "patch-validation", title: "Patch validation", description: "Group findings by status to distinguish open work from resolved sample items." },
-      { id: "regression-checks", title: "Regression checks", description: "Search and review sample checks, then select a row to focus its details." },
+      { id: "guided-remediation", page: "session/ses_01MA9EFNPFZGV2DHQFZGDP59Z1", dock: { selector: "button", text: "Changes" }, built: true, title: "Guided remediation", description: "Fix a finding from the list: Bellu Code opens a session that upgrades the package, then builds and tests the change." },
+      { id: "patch-validation", page: "security/scanners", built: false, title: "Patch validation", description: "Group findings by status to distinguish open work from resolved sample items." },
+      { id: "regression-checks", page: "security/scanners", built: false, title: "Regression checks", description: "Search and review sample checks, then select a row to focus its details." },
     ],
   },
 };
+const securityStages = Object.fromEntries(
+  Object.entries(allSecurityStages)
+    .map(([id, stage]) => [id, { ...stage, features: stage.features.filter((f) => f.built || SHOW_UNBUILT_FEATURES) }])
+    .filter(([, stage]) => stage.features.length > 0),
+);
 
-const sampleFindings = [
-  { name: "Dependency advisory", source: "Dependencies", priority: "High", status: "Open" },
-  { name: "Exposed credential", source: "Repository", priority: "Critical", status: "Open" },
-  { name: "Outdated package", source: "Dependencies", priority: "Medium", status: "Resolved" },
-  { name: "Input validation", source: "Code scan", priority: "Low", status: "Open" },
-  { name: "Unreviewed change", source: "Repository", priority: "Medium", status: "Resolved" },
-];
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const explorerScene = $("#explorer-scene");
@@ -586,7 +607,6 @@ const featureRotationDuration = 5000;
 let explorerIsVisible = false;
 let activeStage = "discover";
 let activeFeatureId = securityStages.discover.features[0].id;
-let selectedFinding = "";
 let explorerTransition;
 let featureRotationTimer;
 
@@ -675,63 +695,6 @@ function updateFeatureNavigation() {
   });
 }
 
-function renderFindings() {
-  const query = $("#finding-search").value.trim().toLowerCase();
-  const onlyOpen = $(".filter-toggle").getAttribute("aria-pressed") === "true";
-  const groupBy = $("#group-by").value;
-  const rows = sampleFindings
-    .filter((finding) => (!onlyOpen || finding.status === "Open"))
-    .filter((finding) => `${finding.name} ${finding.source} ${finding.priority} ${finding.status}`.toLowerCase().includes(query))
-    .sort((a, b) => a[groupBy].localeCompare(b[groupBy]) || a.name.localeCompare(b.name));
-  const body = $("#finding-rows");
-  body.replaceChildren();
-  let previousGroup = "";
-
-  rows.forEach((finding) => {
-    const group = finding[groupBy];
-    if (group !== previousGroup) {
-      const groupRow = document.createElement("tr");
-      groupRow.className = "finding-group";
-      const groupCell = document.createElement("td");
-      groupCell.colSpan = 4;
-      groupCell.textContent = group;
-      groupRow.append(groupCell);
-      body.append(groupRow);
-      previousGroup = group;
-    }
-
-    const row = document.createElement("tr");
-    row.tabIndex = 0;
-    row.setAttribute("aria-label", `${finding.name}, ${finding.priority} priority, ${finding.status}`);
-    row.classList.toggle("selected", selectedFinding === finding.name);
-    [finding.name, finding.source, finding.priority, finding.status].forEach((value) => {
-      const cell = document.createElement("td");
-      cell.textContent = value;
-      row.append(cell);
-    });
-    const selectRow = () => {
-      selectedFinding = finding.name;
-      $$(".finding-table tbody tr:not(.finding-group)").forEach((item) => item.classList.toggle("selected", item === row));
-      $(".finding-selection").textContent = `${finding.name} · ${finding.priority} priority · ${finding.status}`;
-    };
-    row.addEventListener("click", selectRow);
-    row.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        selectRow();
-      }
-    });
-    body.append(row);
-  });
-
-  $(".empty-findings").hidden = rows.length > 0;
-  $(".finding-table").hidden = rows.length === 0;
-  if (!rows.some((finding) => finding.name === selectedFinding)) {
-    selectedFinding = "";
-    $(".finding-selection").textContent = rows.length ? "Select a row to inspect the finding." : "No matching findings.";
-  }
-}
-
 function updateExplorer(stage, featureId, { updateUrl = true, animate = true, replaceUrl = false } = {}) {
   const features = securityStages[stage]?.features;
   const featureExists = features?.some((feature) => feature.id === featureId);
@@ -739,7 +702,6 @@ function updateExplorer(stage, featureId, { updateUrl = true, animate = true, re
 
   activeStage = stage;
   activeFeatureId = featureId;
-  selectedFinding = "";
   updateFeatureNavigation();
 
   const feature = currentFeature();
@@ -748,9 +710,8 @@ function updateExplorer(stage, featureId, { updateUrl = true, animate = true, re
     $("#explorer-title").textContent = feature.title;
     $("#explorer-description").textContent = feature.description;
     $("#screen-section-name").textContent = feature.title;
-    $("#finding-search").value = "";
-    $(".filter-toggle").setAttribute("aria-pressed", "false");
-    renderFindings();
+    $(".security-screen-frame").dataset.stage = stage;
+    showFeaturePage(feature.page, feature.dock);
   };
 
   if (animate) {
@@ -818,14 +779,6 @@ if ("IntersectionObserver" in window) {
   explorerIsVisible = true;
 }
 
-$("#finding-search").addEventListener("input", renderFindings);
-$("#group-by").addEventListener("change", renderFindings);
-$(".filter-toggle").addEventListener("click", (event) => {
-  const button = event.currentTarget;
-  button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
-  renderFindings();
-});
-
 $(".share-feature").addEventListener("click", async (event) => {
   const button = event.currentTarget;
   const url = `${window.location.origin}${window.location.pathname}#security/${activeStage}/${activeFeatureId}`;
@@ -844,16 +797,17 @@ $(".share-feature").addEventListener("click", async (event) => {
   }, 1800);
 });
 
+/** Shows the feature named in the URL hash; returns false when the hash names no listed feature. */
 function restoreExplorerFromHash() {
   const match = window.location.hash.match(/^#security\/([a-z-]+)\/([a-z-]+)$/);
-  if (match && securityStages[match[1]]?.features.some((feature) => feature.id === match[2])) {
-    updateExplorer(match[1], match[2], { updateUrl: false, animate: false });
-  }
+  if (!match || !securityStages[match[1]]?.features.some((feature) => feature.id === match[2])) return false;
+  updateExplorer(match[1], match[2], { updateUrl: false, animate: false });
+  return true;
 }
 renderFeatureNavigation();
 window.addEventListener("popstate", restoreExplorerFromHash);
-restoreExplorerFromHash();
-if (!/^#security\/[a-z-]+\/[a-z-]+$/.test(window.location.hash)) {
+// A hash for a hidden or unknown feature falls back to the first feature.
+if (!restoreExplorerFromHash()) {
   updateExplorer(activeStage, activeFeatureId, { updateUrl: false, animate: false });
 }
 
@@ -1049,4 +1003,28 @@ if (counters.length && "IntersectionObserver" in window && !reduceMotion) {
     });
   }, { threshold: 0.6 });
   counters.forEach((counter) => countObserver.observe(counter));
+}
+// Download buttons: pick the installer for the visitor's system. Windows and Linux link
+// straight to the latest release asset; anything else (macOS, phones) opens the release page.
+{
+  const base = "https://github.com/dhana0123/bellu-code/releases/latest";
+  const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
+  const ua = navigator.userAgent.toLowerCase();
+  const mobile = /android|iphone|ipad|ipod/.test(ua);
+  const os = mobile ? "other" : /win/.test(platform) || /windows/.test(ua) ? "windows"
+    : /mac/.test(platform) || /mac os/.test(ua) ? "mac"
+    : /linux|x11|cros/.test(platform) || /linux|x11/.test(ua) ? "linux" : "other";
+  const target = {
+    windows: { name: "Windows", href: `${base}/download/bellu-code-windows-x64.exe` },
+    linux: { name: "Linux", href: `${base}/download/bellu-code-linux-x64.AppImage` },
+    mac: { name: "macOS", href: base },
+  }[os];
+  if (target) {
+    $$("[data-os-download]").forEach((link) => {
+      link.href = target.href;
+      if (target.href !== base) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+      const name = link.querySelector(".os-name");
+      if (name) name.textContent = target.name;
+    });
+  }
 }
