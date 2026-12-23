@@ -1,0 +1,1 @@
+{"status":200,"body":"{\"data\":[{\"name\":\"github\",\"status\":\"connected\",\"auth\":\"none\",\"tools\":26},{\"name\":\"postgres\",\"status\":\"connected\",\"auth\":\"none\",\"tools\":8},{\"name\":\"sentry\",\"status\":\"connected\",\"auth\":\"authorized\",\"tools\":12}]}"}

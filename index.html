@@ -166,18 +166,22 @@
       <section class="security-explorer section" id="security">
         <header class="explorer-heading container block-head" data-reveal>
           <p class="tag">Our product</p>
-          <h2>Security, in your workflow.</h2>
+          <h2>Code and secure, in your workflow.</h2>
+          <div class="layer-tabs" role="tablist" aria-label="Workflow layer">
+            <button class="layer-tab" type="button" role="tab" id="layer-tab-secure" data-layer="secure" aria-selected="true" aria-controls="explorer-panel">Secure layer</button>
+            <button class="layer-tab" type="button" role="tab" id="layer-tab-code" data-layer="code" aria-selected="false" aria-controls="explorer-panel">Code layer</button>
+          </div>
         </header>
         <div class="explorer-card container">
           <nav class="explorer-list" aria-label="Security workflow stages and features" data-lenis-prevent></nav>
-          <article class="explorer-detail" role="tabpanel" aria-live="polite">
+          <article class="explorer-detail" id="explorer-panel" role="tabpanel" aria-live="polite">
             <div class="explorer-detail-content">
               <header class="explorer-detail-header">
                 <div><p class="eyebrow" id="explorer-stage-label">DISCOVER</p><h3 id="explorer-title">Dependency inventory</h3></div>
                 <button class="share-feature" type="button" aria-label="Copy link to this feature" title="Copy link">↗</button>
               </header>
               <p class="explorer-description" id="explorer-description"></p>
-              <div class="security-screen-frame">
+              <div class="security-screen-frame" data-layer="secure">
                 <div class="security-screen-bar"><span class="screen-mark" aria-hidden="true">B</span><span>Bellu Code <span class="screen-divider">/</span> <span id="screen-section-name">Security</span></span><span class="sample-label">SAMPLE DATA</span></div>
                 <div class="security-screen-body security-screen-live">
                   <iframe class="explorer-app" id="explorer-app" src="/app/index.html?page=security/bom&amp;nav=0" title="Bellu Code app: the page for the selected feature" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>

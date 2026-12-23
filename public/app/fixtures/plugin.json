@@ -1,0 +1,1 @@
+{"status":200,"body":"{\"data\":[{\"name\":\"bellu-notify\",\"status\":\"running\",\"config\":null,\"hooks\":[\"session.idle\",\"permission.asked\"],\"providers\":null,\"restarts\":0,\"tools\":[\"notify\"]},{\"name\":\"env-guard\",\"status\":\"running\",\"config\":null,\"hooks\":[\"tool.execute.before\"],\"providers\":null,\"restarts\":0,\"tools\":null}]}"}

@@ -536,13 +536,48 @@ const allSecurityStages = {
     ],
   },
 };
-const securityStages = Object.fromEntries(
+const secureStages = Object.fromEntries(
   Object.entries(allSecurityStages)
     .map(([id, stage]) => [id, { ...stage, features: stage.features.filter((f) => f.built || SHOW_UNBUILT_FEATURES) }])
     .filter(([, stage]) => stage.features.length > 0),
 );
 
 
+// Code layer: what the coding agent does, shown on the real app pages. `app` is what the frame needs when it starts
+// (`nav` "1" shows the side navigation; `flags` are static-api.js options). The app fills the card like the
+// Secure layer does.
+const SESSION_PAGE = "session/ses_01MA9EFNPFZGV2DHQFZGDP59Z1";
+const codeStages = {
+  models: {
+    label: "Models and devices",
+    features: [
+      { id: "any-model", page: SESSION_PAGE, click: { selector: "[data-model-chip]" }, title: "Any model", description: "200+ LLM providers through Models.dev, including local models." },
+      { id: "any-device", page: SESSION_PAGE, app: { nav: "1" }, title: "Any device", description: "A desktop app for Windows, macOS and Linux, with the same sessions, skills and tools." },
+      { id: "multi-session", page: SESSION_PAGE, app: { nav: "1", flags: "multi=1" }, title: "Multi-session", description: "Start multiple agents in parallel on the same project." },
+    ],
+  },
+  extend: {
+    label: "Extend",
+    features: [
+      { id: "plugins", page: "customize?tab=plugins", title: "Plugins", description: "Write plugins to hook into events and extend Bellu Code with your own logic." },
+      { id: "mcp-servers", page: "customize?tab=mcp", title: "MCP servers", description: "Connect local and remote MCP servers to give agents new tools." },
+      { id: "custom-agents", page: "customize?tab=subagents", title: "Custom agents", description: "Create specialized agents with their own prompts, models and tools." },
+      { id: "agent-skills", page: "customize?tab=skills", title: "Agent skills", description: "Teach agents reusable workflows with SKILL.md files." },
+      { id: "custom-commands", page: "customize?tab=commands", title: "Custom commands", description: "Turn repetitive tasks into slash commands you can run anytime." },
+    ],
+  },
+  control: {
+    label: "Control",
+    features: [
+      { id: "permissions", page: SESSION_PAGE, app: { flags: "ask=1" }, title: "Permissions", description: "Choose which actions run automatically and which need your approval." },
+      { id: "undo-and-redo", page: SESSION_PAGE, title: "Undo and redo", description: "Roll back recent changes to your files and conversation with /undo." },
+    ],
+  },
+};
+const layers = { code: codeStages, secure: secureStages };
+const LAYER_ORDER = ["secure", "code"];
+let activeLayer = "secure";
+let securityStages = secureStages;
 const SVG_NS = "http://www.w3.org/2000/svg";
 const explorerScene = $("#explorer-scene");
 
@@ -605,7 +640,7 @@ const featureList = $(".explorer-list");
 const featureRotationDuration = 5000;
 let explorerIsVisible = false;
 let activeStage = "discover";
-let activeFeatureId = securityStages.discover.features[0].id;
+let activeFeatureId = secureStages.discover.features[0].id;
 let explorerTransition;
 let featureRotationTimer;
 
@@ -641,7 +676,12 @@ function scheduleFeatureRotation() {
       return;
     }
 
-    const [nextStageId, nextStage] = stages[(stageIndex + 1) % stages.length];
+    if (stageIndex === stages.length - 1) {
+      // The last feature of a layer: go on to the other layer (Secure, then Code, then Secure again).
+      setLayer(LAYER_ORDER[(LAYER_ORDER.indexOf(activeLayer) + 1) % LAYER_ORDER.length], { replaceUrl: true });
+      return;
+    }
+    const [nextStageId, nextStage] = stages[stageIndex + 1];
     updateExplorer(nextStageId, nextStage.features[0].id, { replaceUrl: true });
   }, featureRotationDuration);
 }
@@ -694,6 +734,28 @@ function updateFeatureNavigation() {
   });
 }
 
+/** Code layer: the app is as tall as the card (in app pixels), so the page shows whole and nothing is cut off. */
+function fitCodeFrame() {
+  if (!explorerScreen || !explorerApp) return;
+  const width = explorerScreen.clientWidth;
+  const height = explorerScreen.clientHeight;
+  if (activeLayer !== "code" || !width || !height) {
+    explorerApp.style.removeProperty("height");
+    return;
+  }
+  explorerApp.style.height = `${Math.round((height * EXPLORER_LAYOUT_WIDTH) / width)}px`;
+}
+if (explorerScreen && "ResizeObserver" in window) new ResizeObserver(fitCodeFrame).observe(explorerScreen);
+/** Switches between the Code layer and the Secure layer and shows the first feature of the new one. */
+function setLayer(layer, { updateUrl = true, replaceUrl = false } = {}) {
+  if (!layers[layer] || layer === activeLayer) return;
+  activeLayer = layer;
+  securityStages = layers[layer];
+  $$(".layer-tab").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.layer === layer)));
+  renderFeatureNavigation();
+  const [stageId, stage] = Object.entries(securityStages)[0];
+  updateExplorer(stageId, stage.features[0].id, { updateUrl, replaceUrl });
+}
 function updateExplorer(stage, featureId, { updateUrl = true, animate = true, replaceUrl = false } = {}) {
   const features = securityStages[stage]?.features;
   const featureExists = features?.some((feature) => feature.id === featureId);
@@ -710,7 +772,9 @@ function updateExplorer(stage, featureId, { updateUrl = true, animate = true, re
     $("#explorer-description").textContent = feature.description;
     $("#screen-section-name").textContent = feature.title;
     $(".security-screen-frame").dataset.stage = stage;
-    showFeaturePage(feature.page, feature.dock);
+    $(".security-screen-frame").dataset.layer = activeLayer;
+    fitCodeFrame();
+    showFeaturePage(feature.page, feature.dock ?? feature.click, feature.app);
   };
 
   if (animate) {
@@ -799,11 +863,19 @@ $(".share-feature").addEventListener("click", async (event) => {
 /** Shows the feature named in the URL hash; returns false when the hash names no listed feature. */
 function restoreExplorerFromHash() {
   const match = window.location.hash.match(/^#security\/([a-z-]+)\/([a-z-]+)$/);
-  if (!match || !securityStages[match[1]]?.features.some((feature) => feature.id === match[2])) return false;
+  const layer = match && Object.keys(layers).find((id) => layers[id][match[1]]?.features.some((feature) => feature.id === match[2]));
+  if (!layer) return false;
+  if (layer !== activeLayer) {
+    activeLayer = layer;
+    securityStages = layers[layer];
+    $$(".layer-tab").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.layer === layer)));
+    renderFeatureNavigation();
+  }
   updateExplorer(match[1], match[2], { updateUrl: false, animate: false });
   return true;
 }
 renderFeatureNavigation();
+$$(".layer-tab").forEach((tab) => tab.addEventListener("click", () => setLayer(tab.dataset.layer)));
 window.addEventListener("popstate", restoreExplorerFromHash);
 // A hash for a hidden or unknown feature falls back to the first feature.
 if (!restoreExplorerFromHash()) {

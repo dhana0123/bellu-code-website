@@ -16,32 +16,38 @@ export function fitFrame(container, width) {
 
 /**
  * Opens an app route in a frame, then clicks `click` ({ selector, text }) once the page shows: in place once the
- * app runs, through `src` before that.
+ * app runs, through `src` before that. `state` ({ nav, flags }) is what the app only reads when it starts: the
+ * side navigation ("1" open, "0" collapsed) and extra static-api.js options such as "ask=1". A route with another
+ * state reloads the frame.
  */
 export function createRouteSwitcher(frame) {
   let loaded = false;
   let current = "";
+  let frameState = "0|";
   frame.addEventListener("load", () => {
     loaded = true;
   });
-  return (page, click) => {
-    const key = `${page} ${JSON.stringify(click ?? null)}`;
+  return (page, click, state) => {
+    const wanted = `${state?.nav ?? "0"}|${state?.flags ?? ""}`;
+    const key = `${page} ${JSON.stringify(click ?? null)} ${wanted}`;
     if (!page || key === current) return;
     current = key;
-    if (loaded) {
+    if (loaded && wanted === frameState) {
       postToApp(frame, { type: "bellu:navigate", path: page, click });
       return;
     }
     const url = new URL(frame.src, window.location.href);
+    url.search = "";
     url.searchParams.set("page", page);
-    url.searchParams.delete("click");
-    url.searchParams.delete("clickText");
+    url.searchParams.set("nav", state?.nav ?? "0");
+    for (const [name, value] of new URLSearchParams(state?.flags ?? "")) url.searchParams.set(name, value);
     if (click?.selector) url.searchParams.set("click", click.selector);
     if (click?.text) url.searchParams.set("clickText", click.text);
+    if (frameState !== wanted) loaded = false;
+    frameState = wanted;
     frame.src = url.pathname + url.search;
   };
 }
-
 /** A wheel turn the app could not use scrolls the landing page instead. */
 export function forwardWheel(lenis) {
   window.addEventListener("message", (event) => {

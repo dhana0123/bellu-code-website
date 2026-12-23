@@ -449,6 +449,31 @@ body.dark-theme .security-screen-frame[data-stage="fix"] { --stage-tint: #3a2414
   transform: scale(var(--app-scale, 1));
   transform-origin: 0 0;
 }
+/* Code layer: the same offset window as the Secure layer, but it runs to the bottom-right corner of the card
+   (no gap) and the app's height follows the card's height (main.js), so its bottom is never cut off. */
+.security-explorer .security-screen-frame[data-layer="code"] .security-screen-body.security-screen-live {
+  width: auto;
+  height: auto;
+  right: 0;
+  bottom: 0;
+  aspect-ratio: auto;
+}
+.security-screen-frame[data-stage="models"] { --stage-tint: var(--sky); }
+.security-screen-frame[data-stage="extend"] { --stage-tint: var(--lilac); }
+.security-screen-frame[data-stage="control"] { --stage-tint: var(--mint); }
+body.dark-theme .security-screen-frame[data-stage="models"] { --stage-tint: #152848; }
+body.dark-theme .security-screen-frame[data-stage="extend"] { --stage-tint: #271a48; }
+body.dark-theme .security-screen-frame[data-stage="control"] { --stage-tint: #123020; }
+/* Layer tabs above the explorer */
+.layer-tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; justify-self: end; }
+.layer-tab { padding: 8px 18px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 14px var(--sans, inherit); cursor: pointer; transition: color 0.18s, background 0.18s; }
+.layer-tab:hover { color: var(--ink); }
+.layer-tab[aria-selected="true"] { background: var(--ink); color: var(--paper, #fff); }
+.layer-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .layer-tabs { display: flex; justify-self: stretch; width: 100%; }
+  .layer-tab { flex: 1; padding: 10px 12px; }
+}
 body.dark-theme .explorer-app { background: #161616; }
 
 /* Halftone divider */
@@ -1090,3 +1115,4 @@ body.dark-theme .mission-card .text-link { border-bottom-color: var(--ink); }
   /* One card per view with the next one peeking in, so it reads as swipeable. */
   .home-blog-track { grid-auto-columns: 72%; column-gap: 12px; }
 }
+.explorer-heading h2 { max-width: 22ch; }

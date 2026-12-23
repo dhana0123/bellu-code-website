@@ -5,6 +5,8 @@
 //   theme=dark|light   colour scheme
 //   nav=0              start with the side navigation collapsed
 //   click=<selector>   once the page has rendered, click the first element that matches (opens a dock tab)
+//   multi=1            the session list shows more agents working in parallel on the same project
+//   ask=1              the session waits for approval of a shell command (the permission prompt)
 //   clickText=<text>   with click: only an element whose text is exactly this
 //
 // GET /api/... calls are answered from ./fixtures (recorded by scripts/record-app-fixtures.mjs and cleaned by
@@ -429,6 +431,21 @@
       return bodyOf(input, init).then(function (body) { return runSession(body.text || "Fix this security finding."); });
     }
     if (method !== "GET") return Promise.resolve(json("{}"));
+    if (params.get("ask") === "1" && url.pathname === "/api/permission/request") {
+      return Promise.resolve(json({ data: [{ id: "per_demo", session_id: "ses_01MA9EFNPFZGV2DHQFZGDP59Z1", tool: "shell", target: "go test ./... && git push origin fix/golang-net", save: ["go test *"] }] }));
+    }
+    if (params.get("multi") === "1" && url.pathname === "/api/session" && !demo.session) {
+      return loadFixture("session__all_true.json").then(function (rec) {
+        var list = JSON.parse(rec.body);
+        var base = list.data[0];
+        var titles = [["Add rate limiting to the login API", true], ["Upgrade lodash and fix the failing tests", true], ["Write tests for the billing module", true], ["Migrate CI to cached builds", false]];
+        var now = Date.now();
+        titles.forEach(function (t, i) {
+          list.data.push(Object.assign({}, base, { id: "ses_demo_multi_" + i, title: t[0], busy: t[1], time_updated: now - (i + 1) * 60000, time_created: now - (i + 2) * 600000 }));
+        });
+        return json(list);
+      });
+    }
     if (demo.session) {
       var sid = demo.session.id;
       if (url.pathname === "/api/session/" + sid) return demoInfo().then(function (info) { return json(info); });
