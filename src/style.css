@@ -1116,3 +1116,9 @@ body.dark-theme .mission-card .text-link { border-bottom-color: var(--ink); }
   .home-blog-track { grid-auto-columns: 72%; column-gap: 12px; }
 }
 .explorer-heading h2 { max-width: 22ch; }
+/* Phones and small tablets: the app window is a 4:3 card, not as tall as the screen. */
+@media (max-width: 900px) {
+  .security-explorer { --snap-h: auto; }
+  .security-explorer .security-screen-frame { height: auto; aspect-ratio: 4 / 3; margin: 0; }
+  .security-explorer .security-screen-frame { --peek: 16px; }
+}
