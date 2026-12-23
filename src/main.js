@@ -4,6 +4,7 @@ import "./style.css";
 import "./theme.js";
 import "./header.js";
 import { renderPricing } from "./pricing.js";
+import { POSTS, artSvg } from "./posts.js";
 import { createRouteSwitcher, fitFrame, forwardWheel, startHeroDemo } from "./app-embed.js";
 renderPricing(document.querySelector("#price-grid"));
 
@@ -445,7 +446,6 @@ if (sourcesScene && sourceList && !sourcesScene.closest("[hidden]")) renderSourc
 
 // The hero and the product explorer embed the real app (public/app) with static data.
 // Each frame is laid out at a fixed desktop size and scaled to its container.
-const HERO_SESSION = "ses_01MA9EFNPFZGV2DHQFZGDP59Z1";
 const HERO_LAYOUT_WIDTH = 1280;
 const EXPLORER_LAYOUT_WIDTH = 1024;
 const heroApp = $("#hero-app");
@@ -456,7 +456,6 @@ if (heroApp) {
     frame: $("iframe", heroApp),
     cursor: $("#demo-cursor"),
     hint: $("#demo-hint"),
-    session: HERO_SESSION,
     layoutWidth: HERO_LAYOUT_WIDTH,
   });
 }
@@ -1004,8 +1003,8 @@ if (counters.length && "IntersectionObserver" in window && !reduceMotion) {
   }, { threshold: 0.6 });
   counters.forEach((counter) => countObserver.observe(counter));
 }
-// Download buttons: pick the installer for the visitor's system. Windows and Linux link
-// straight to the latest release asset; anything else (macOS, phones) opens the release page.
+// Download buttons: pick the installer for the visitor's system. Windows, Linux and macOS link
+// straight to the latest release asset; anything else (phones, unknown systems) opens the release page.
 {
   const base = "https://github.com/dhana0123/bellu-code/releases/latest";
   const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
@@ -1017,7 +1016,8 @@ if (counters.length && "IntersectionObserver" in window && !reduceMotion) {
   const target = {
     windows: { name: "Windows", href: `${base}/download/bellu-code-windows-x64.exe` },
     linux: { name: "Linux", href: `${base}/download/bellu-code-linux-x64.AppImage` },
-    mac: { name: "macOS", href: base },
+    // Apple silicon by default; Chromium browsers on an Intel Mac get the x64 build (see below).
+    mac: { name: "macOS", href: `${base}/download/bellu-code-mac-arm64.dmg` },
   }[os];
   if (target) {
     $$("[data-os-download]").forEach((link) => {
@@ -1027,4 +1027,42 @@ if (counters.length && "IntersectionObserver" in window && !reduceMotion) {
       if (name) name.textContent = target.name;
     });
   }
+  // Safari and Firefox do not report the CPU, so only Chromium browsers can switch an Intel Mac to x64.
+  if (os === "mac") {
+    navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then(({ architecture }) => {
+      if (architecture !== "x86") return;
+      $$("[data-os-download]").forEach((link) => { link.href = `${base}/download/bellu-code-mac-x64.dmg`; });
+    }).catch(() => {});
+  }
 }
+
+// Landing page blog: a horizontal carousel of the posts in posts.js. It scrolls with touch, the
+// trackpad or the arrow buttons, and snaps one card at a time.
+function renderHomeBlog(track) {
+  const esc = (v) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const date = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  track.innerHTML = POSTS.map((post) => {
+    const ext = post.url.startsWith("http") ? ' target="_blank" rel="noopener noreferrer"' : "";
+    return `<article class="blog-card home-blog-card">
+      <a href="${esc(post.url)}"${ext}>
+        <div class="blog-card-art">${artSvg(post)}<span class="blog-badge">${esc(post.category)}</span></div>
+        <h3>${esc(post.title)}</h3>
+        <p class="blog-card-meta">${esc(post.authors.join(", "))} · ${date(post.date)}</p>
+      </a>
+    </article>`;
+  }).join("");
+  const section = track.closest("section");
+  const buttons = [...section.querySelectorAll(".carousel-btn")];
+  const step = () => (track.firstElementChild?.getBoundingClientRect().width ?? 300) + parseFloat(getComputedStyle(track).columnGap || "0");
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth - 2;
+    buttons.forEach((b) => { b.disabled = Number(b.dataset.dir) < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= max; });
+    section.classList.toggle("is-static", max <= 0);
+  };
+  buttons.forEach((b) => b.addEventListener("click", () => track.scrollBy({ left: Number(b.dataset.dir) * step(), behavior: "smooth" })));
+  track.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update, { passive: true });
+  update();
+}
+const homeBlog = $("#home-blog-track");
+if (homeBlog) renderHomeBlog(homeBlog);

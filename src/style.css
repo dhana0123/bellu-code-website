@@ -112,6 +112,7 @@ h3 { font-weight: 500; }
 body.dark-theme .button-dark:hover { background: #d9d9d4; }
 .button-soft { background: var(--soft); color: var(--ink); }
 .button-soft:hover { background: #e1e6df; }
+body.dark-theme .button-soft:hover { background: #2a2d29; color: var(--ink); }
 .button-outline { border-color: var(--line); background: var(--card); color: var(--ink); }
 .button-outline:hover { border-color: var(--ink); }
 
@@ -228,7 +229,7 @@ h1 { max-width: 19ch; font-size: clamp(44px, 7vw, 108px); line-height: 1; letter
 .hero-tiles .face-next { transform: rotateX(-90deg) translateZ(calc(var(--tile-h) / 2)); }
 /* Dark theme: deep red stage, dimmed isometric field, pastel tiles keep dark text. */
 body.dark-theme .hero-stage { background: #3a140c; }
-body.dark-theme .hero-grid { filter: brightness(0.38) saturate(1.1); }
+body.dark-theme .hero-grid { filter: brightness(0.5) saturate(1.1); }
 body.dark-theme .hero-tiles li { --tile-bg: var(--soft); }
 body.dark-theme .hero-tiles li:nth-child(4) { --tile-bg: #3a4a66; }
 body.dark-theme .hero-tiles .t-c { --tile-bg: #5e3a55; }
@@ -337,13 +338,38 @@ body.dark-theme .app-live { background: #161616; }
   z-index: 2;
   top: 0;
   left: 0;
-  width: 34px;
-  height: 34px;
-  margin: -3px 0 0 -5px;
+  /* The app is scaled down on small screens; the cursor shrinks with it (18px to 34px). */
+  --cursor: clamp(18px, calc(var(--app-scale, 1) * 80px), 34px);
+  width: var(--cursor);
+  height: var(--cursor);
+  margin: calc(var(--cursor) * -0.09) 0 0 calc(var(--cursor) * -0.15);
   pointer-events: none;
-  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 28%));
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 28%));
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
 }
+/* Ring that pulses where the demo cursor clicks. */
+.demo-tap {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.demo-tap::after {
+  content: "";
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 2px solid var(--brand, #ff5a1f);
+  border-radius: 50%;
+  animation: demo-tap 0.6s ease-out forwards;
+}
+@keyframes demo-tap { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(1.3); } }
+.app-frame-live:not(.is-demo) .demo-tap, .app-frame-live.is-live .demo-tap { display: none; }
+@media (max-width: 680px) { .demo-tap::after { width: 24px; height: 24px; margin: -12px 0 0 -12px; } }
 .demo-cursor path { transition: transform 0.18s; transform-origin: 5px 3px; }
 .demo-cursor.is-clicking path { transform: scale(0.82); }
 .app-frame-live:not(.is-demo) .demo-cursor,
@@ -584,6 +610,10 @@ body.dark-theme .sources-cards article:hover .sources-card-tag { background: #ff
 .download-card h3 { display: flex; align-items: center; gap: 10px; font-size: 18px; letter-spacing: -0.02em; }
 .download-icon { width: 18px; height: 18px; flex: none; }
 .download-card p { margin-top: 10px; min-height: 2.9em; color: #1f1f1f; font-size: 14px; line-height: 1.45; }
+/* Hidden cards stay in the markup; `hidden` must win over the flex display above. */
+.download-card[hidden] { display: none; }
+/* With only the desktop card shown, it is centred at a readable width at every breakpoint. */
+.download-cards.is-single { grid-template-columns: minmax(0, 420px); justify-content: center; }
 .download-art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; max-width: none; }
 .download-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px; padding: 12px 14px; background: #0a0a0a; color: #fff; font: 500 14px var(--sans); transition: background 0.2s; }
 .download-cta:hover { background: #262626; }
@@ -916,7 +946,14 @@ body.dark-theme .theme-toggle .ic-sun { display: inline-block; }
 .price-card:nth-child(5n + 3):hover { background: var(--sky); }
 .price-card:nth-child(5n + 4):hover { background: var(--peach); }
 .price-card:nth-child(5n + 5):hover { background: var(--pink); }
-body.dark-theme .price-card:hover { color: #0a0a0a; }
+/* Dark theme: deep versions of the pastel hovers, with light text. */
+body.dark-theme .price-card:nth-child(5n + 1):hover { background: #1f3a29; }
+body.dark-theme .price-card:nth-child(5n + 2):hover { background: #2e2547; }
+body.dark-theme .price-card:nth-child(5n + 3):hover { background: #1e2d45; }
+body.dark-theme .price-card:nth-child(5n + 4):hover { background: #45321f; }
+body.dark-theme .price-card:nth-child(5n + 5):hover { background: #45213b; }
+body.dark-theme .price-card:hover .price-desc { color: var(--ink); }
+body.dark-theme .price-card:hover .price-model { border-top-color: var(--line); }
 .price-card h3 { font-size: 22px; letter-spacing: -0.03em; }
 .price-desc { margin-top: 14px; color: var(--muted); font-size: 14px; }
 .price-card:hover .price-desc { color: inherit; }
@@ -1021,3 +1058,35 @@ body.dark-theme .sources-cards article:nth-child(3):hover { background: #2e2547;
 body.dark-theme .mission-card { background: #14532d; color: var(--ink); }
 body.dark-theme .mission-card .tag { background: var(--green); color: #0a0a0a; }
 body.dark-theme .mission-card .text-link { border-bottom-color: var(--ink); }
+
+/* Landing page blog carousel */
+.home-blog-actions { display: flex; align-items: center; gap: 8px; }
+.home-blog-actions .text-link { margin-left: 12px; }
+.carousel-btn { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; transition: border-color 0.2s, opacity 0.2s; }
+.carousel-btn:hover:not(:disabled) { border-color: var(--ink); }
+.carousel-btn:disabled { cursor: default; opacity: 0.35; }
+.home-blog.is-static .carousel-btn { display: none; }
+.home-blog-track {
+  display: grid;
+  grid-auto-flow: column;
+  /* About three and a half cards, so the next post peeks in and the row reads as a carousel. */
+  grid-auto-columns: calc((100% - 3 * 20px) / 3.5);
+  column-gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.home-blog-track::-webkit-scrollbar { display: none; }
+.home-blog-track:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.home-blog-card { scroll-snap-align: start; min-width: 0; }
+.home-blog-card h3 { font-size: 17px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 1024px) { .home-blog-track { grid-auto-columns: calc((100% - 2 * 20px) / 2.4); } }
+@media (max-width: 640px) {
+  .home-blog .block-head { grid-template-columns: 1fr; }
+  .home-blog-actions .text-link { margin-left: auto; }
+  /* One card per view with the next one peeking in, so it reads as swipeable. */
+  .home-blog-track { grid-auto-columns: 72%; column-gap: 12px; }
+}

@@ -8,8 +8,8 @@
 //   clickText=<text>   with click: only an element whose text is exactly this
 //
 // GET /api/... calls are answered from ./fixtures (recorded by scripts/record-app-fixtures.mjs and cleaned by
-// scripts/curate-app-fixtures.mjs). Findings filters are applied here, the event streams stay open and silent,
-// and writes succeed without doing anything.
+// scripts/curate-app-fixtures.mjs). Findings filters are applied here. Starting a scan and "Fix" on a finding are
+// played as a live demo (see "Live demo" below); other writes succeed without doing anything.
 //
 // The landing page talks to the frame with postMessage:
 //   { type: "bellu:theme", dark: boolean }   switch the colour scheme
@@ -87,7 +87,8 @@
   };
   var loadFixture = function (name) {
     return realFetch("/app/fixtures/" + name).then(function (res) {
-      if (!res.ok) return null;
+      // A missing fixture is a 404, or the dev server's HTML fallback page.
+      if (!res.ok || !/json/.test(res.headers.get("content-type") || "")) return null;
       return res.json();
     });
   };
@@ -170,13 +171,284 @@
     });
   };
 
+  // ---- Live demo: a scan that runs, and a Fix that starts a session whose agent works step by step. ----
+  //
+  // POST /api/experimental/scans/projects starts a scan of that project: its recorded event stream is replayed
+  // with fresh times, and the project reports "running" until the stream is done. POST /api/session plus
+  // POST /api/session/{id}/prompt (what "Fix" sends) create a new session and replay the curated session's agent
+  // turns into it through the global event stream. window.__belluDemo tells the landing page when a run is going.
+  var CURATED = "ses_01MA9EFNPFZGV2DHQFZGDP59Z1";
+  var DEMO_PREFIX = "ses_01MAD3M0F1X";
+  var demo = { scan: null, scanRuns: 0, session: null, sessionRuns: 0 };
+  window.__belluDemo = { scanning: false, streaming: false };
+  var bodyOf = function (input, init) {
+    var raw = init && init.body;
+    if (typeof raw !== "string") return Promise.resolve({});
+    try { return Promise.resolve(JSON.parse(raw)); } catch (e) { return Promise.resolve({}); }
+  };
+  var parseFrames = function (text) {
+    return text.split(/\n\n+/).filter(function (f) { return f.trim(); });
+  };
+  // The scan roots, with the demo scan's state laid over the recorded one.
+  var scanRoots = function () {
+    return loadFixture("experimental_scans_projects.json").then(function (rec) {
+      var data = JSON.parse(rec.body);
+      var run = demo.scan;
+      if (run) {
+        data.items = data.items.map(function (root) {
+          if (root.path !== run.path) return root;
+          var next = Object.assign({}, root, { scanId: run.scanId, startedAt: new Date(run.started).toISOString(), lastTriggeredAt: new Date(run.started).toISOString() });
+          if (run.done) {
+            next.status = "succeeded";
+            next.endedAt = new Date(run.ended).toISOString();
+            delete next.percent;
+          } else {
+            next.status = "running";
+            next.percent = run.percent;
+            delete next.endedAt;
+            next.engines = root.engines.map(function (e) { return Object.assign({}, e, { status: "running" }); });
+          }
+          return next;
+        });
+      }
+      return json(data);
+    });
+  };
+  var startScan = function (input, init) {
+    return bodyOf(input, init).then(function (body) {
+      return loadFixture("experimental_scans_projects.json").then(function (rec) {
+        var root = JSON.parse(rec.body).items.find(function (r) { return r.path === body.directory; });
+        if (!root) return json({ error: "not_found" }, 404);
+        demo.scanRuns += 1;
+        demo.scan = { path: root.path, recorded: root.scanId, scanId: "ps_demo" + demo.scanRuns, started: Date.now(), percent: 0, done: false };
+        window.__belluDemo.scanning = true;
+        return json({ scanId: demo.scan.scanId });
+      });
+    });
+  };
+  // The demo scan's events: the recorded frames of that project, one every 220 ms, then "done".
+  var liveScanStream = function (run) {
+    return realFetch("/app/fixtures/" + fixtureName("/api/experimental/scans/" + run.recorded + "/events", "")).then(function (res) {
+      return res.ok ? res.json() : { body: "" };
+    }).then(function (rec) {
+      var frames = parseFrames(rec.body || "").filter(function (f) { return !/^event: done/m.test(f); });
+      var encoder = new TextEncoder();
+      var timer;
+      return new Response(new ReadableStream({
+        start: function (controller) {
+          var index = 0;
+          var send = function () {
+            if (index < frames.length) {
+              var frame = frames[index].replace(/"ts":"[^"]*"/, '"ts":"' + new Date().toISOString() + '"');
+              var progress = frame.match(/"percent":(\d+)/);
+              if (progress && /^event: progress/m.test(frame)) run.percent = Number(progress[1]);
+              controller.enqueue(encoder.encode(frame + "\n\n"));
+              index += 1;
+              timer = setTimeout(send, 220);
+              return;
+            }
+            run.done = true;
+            run.ended = Date.now();
+            window.__belluDemo.scanning = false;
+            controller.enqueue(encoder.encode('event: done\ndata: {"status":"succeeded"}\n\n'));
+            controller.close();
+          };
+          // A stream reopened after the run finished only replays it.
+          if (run.done) {
+            frames.forEach(function (f) { controller.enqueue(encoder.encode(f + "\n\n")); });
+            controller.enqueue(encoder.encode('event: done\ndata: {"status":"succeeded"}\n\n'));
+            controller.close();
+            return;
+          }
+          send();
+        },
+        cancel: function () { clearTimeout(timer); },
+      }), { status: 200, headers: { "content-type": "text/event-stream" } });
+    });
+  };
+  // The global event stream (/api/event): a stand-in EventSource that the demo session writes to.
+  var sources = [];
+  var eventId = 1000;
+  var emit = function (type, data, withId) {
+    var init = { data: JSON.stringify(data) };
+    if (withId !== false) init.lastEventId = String((eventId += 1));
+    sources.forEach(function (source) {
+      if (source.readyState === 2) return;
+      (source.listeners[type] || []).forEach(function (fn) { fn(new MessageEvent(type, init)); });
+    });
+  };
+  window.EventSource = function () {
+    var self = this;
+    this.readyState = 1;
+    this.listeners = {};
+    this.close = function () { self.readyState = 2; };
+    this.addEventListener = function (type, fn) { (self.listeners[type] = self.listeners[type] || []).push(fn); };
+    this.removeEventListener = function (type, fn) {
+      self.listeners[type] = (self.listeners[type] || []).filter(function (f) { return f !== fn; });
+    };
+    sources.push(this);
+    setTimeout(function () {
+      if (typeof self.onopen === "function") self.onopen(new Event("open"));
+    }, 0);
+  };
+  var demoInfo = function () {
+    return loadFixture("session_" + CURATED + ".json").then(function (rec) {
+      var base = JSON.parse(rec.body);
+      var s = demo.session;
+      return Object.assign({}, base, {
+        id: s.id, busy: s.busy, time_created: s.created, time_updated: s.updated,
+        tokens_input: 0, tokens_output: 0, tokens_cache_read: 0, tokens_cache_write: 0, cost: 0,
+      });
+    });
+  };
+  var createSession = function () {
+    var previous = demo.session;
+    demo.sessionRuns += 1;
+    var now = Date.now();
+    demo.session = { id: DEMO_PREFIX + String(demo.sessionRuns).padStart(13, "0"), busy: true, created: now, updated: now, messages: [], timers: [] };
+    if (previous) {
+      previous.timers.forEach(clearTimeout);
+      emit("session.deleted", { session_id: previous.id });
+    }
+    return demoInfo().then(function (info) {
+      emit("session.created", { session: Object.assign({}, info, { busy: undefined }) });
+      return json(info);
+    });
+  };
+  // Replays the curated agent turns into the demo session: each message opens, its text grows a few words at a
+  // time, tools show as running and then complete, and the session goes idle at the end.
+  // While the agent works, the timeline follows its newest output, until the visitor scrolls, clicks or types.
+  var touched = false;
+  ["wheel", "pointerdown", "touchstart", "keydown"].forEach(function (type) {
+    window.addEventListener(type, function (event) { if (event.isTrusted) touched = true; }, { capture: true, passive: true });
+  });
+  var follow = function () {
+    if (touched) return;
+    requestAnimationFrame(function () {
+      var timeline = document.querySelector("[data-timeline]");
+      if (timeline) timeline.scrollTo({ top: timeline.scrollHeight, behavior: "smooth" });
+    });
+  };
+  var runSession = function (text) {
+    touched = false;
+    var s = demo.session;
+    var at = function (ms, fn) { s.timers.push(setTimeout(fn, ms)); };
+    var id = function (prefix, n) { return prefix + "_" + s.id.slice(4) + "_" + n; };
+    var turn = id("trn", "1");
+    var now = Date.now();
+    var user = {
+      message: { id: id("msg", "u"), session_id: s.id, seq: 1, role: "user", turn_id: turn, agent: "build", time_created: now },
+      parts: [{ id: id("prt", "u0"), message_id: id("msg", "u"), session_id: s.id, ordinal: 0, type: "text", data: { text: text }, time_created: now, time_updated: now }],
+    };
+    s.messages = [user];
+    window.__belluDemo.streaming = true;
+    emit("message.updated", { message: user.message });
+    emit("message.part.updated", { part: user.parts[0] });
+    loadFixture("session_" + CURATED + "_message.json").then(function (rec) {
+      var turns = JSON.parse(rec.body).data.filter(function (m) { return m.message.role === "assistant"; });
+      var clock = 1200;
+      turns.forEach(function (entry, index) {
+        var mid = id("msg", "a" + index);
+        var seq = index + 2;
+        var message = Object.assign({}, entry.message, { id: mid, session_id: s.id, seq: seq, turn_id: turn });
+        delete message.time_completed;
+        var live = { message: message, parts: [] };
+        at(clock, function () {
+          message.time_created = Date.now();
+          s.messages.push(live);
+          s.updated = Date.now();
+          emit("message.updated", { message: message });
+          follow();
+        });
+        clock += 300;
+        entry.parts.forEach(function (source, ordinal) {
+          var pid = id("prt", "a" + index + "_" + ordinal);
+          // time_created is set when the part first shows; tool durations are measured from it.
+          var part = Object.assign({}, source, { id: pid, message_id: mid, session_id: s.id, ordinal: ordinal, time_created: 0 });
+          var put = function (data) {
+            var t = Date.now();
+            var next = Object.assign({}, part, { data: data, time_created: part.time_created || t, time_updated: t });
+            part = next;
+            var i = live.parts.findIndex(function (p) { return p.id === pid; });
+            if (i === -1) live.parts.push(next); else live.parts[i] = next;
+            emit("message.part.updated", { part: next });
+            follow();
+          };
+          if (source.type === "text" || source.type === "reasoning") {
+            var words = String(source.data.text || "").split(/(\s+)/);
+            var shown = "";
+            for (var w = 0; w < words.length; w += 6) {
+              (function (chunk) {
+                at(clock, function () { shown += chunk; put(Object.assign({}, source.data, { text: shown })); });
+              })(words.slice(w, w + 6).join(""));
+              clock += 45;
+            }
+            clock += 250;
+          } else if (source.type === "tool") {
+            var running = Object.assign({}, source.data, { status: "running", time_start: 0 });
+            delete running.output;
+            delete running.time_end;
+            delete running.metadata;
+            var runFor = source.data.tool === "shell" ? 1800 : 900;
+            at(clock, function () { running.time_start = Date.now(); put(running); });
+            clock += runFor;
+            at(clock, function () {
+              put(Object.assign({}, source.data, { status: "completed", time_start: running.time_start, time_end: Date.now() }));
+            });
+            clock += 350;
+          }
+        });
+        at(clock, function () {
+          message.time_completed = Date.now();
+          emit("message.updated", { message: Object.assign({}, message) });
+        });
+        clock += 400;
+      });
+      at(clock, function () {
+        s.busy = false;
+        s.updated = Date.now();
+        window.__belluDemo.streaming = false;
+        emit("session.idle", { outcome: "completed", session_id: s.id, turn_id: turn });
+      });
+    });
+    return json({ message_id: user.message.id, turn_id: turn });
+  };
+  var isDemoSession = function (sid) { return !!(demo.session && sid === demo.session.id); };
   window.fetch = function (input, init) {
     var url = new URL(typeof input === "string" || input instanceof URL ? String(input) : input.url, location.href);
     if (!url.pathname.startsWith("/api/")) return realFetch(input, init);
     var method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
     if (url.pathname === "/api/event") return Promise.resolve(silentStream());
+    if (url.pathname === "/api/experimental/scans/projects") return method === "POST" ? startScan(input, init) : scanRoots();
+    var scanEvents = url.pathname.match(/^\/api\/experimental\/scans\/([^/]+)\/events$/);
+    if (scanEvents && demo.scan && scanEvents[1] === demo.scan.scanId) return liveScanStream(demo.scan);
     if (/\/events$/.test(url.pathname)) return scanStream(url);
+    if (method === "POST" && url.pathname === "/api/session") return createSession();
+    var prompt = url.pathname.match(/^\/api\/session\/([^/]+)\/prompt$/);
+    if (method === "POST" && prompt && isDemoSession(prompt[1])) {
+      return bodyOf(input, init).then(function (body) { return runSession(body.text || "Fix this security finding."); });
+    }
     if (method !== "GET") return Promise.resolve(json("{}"));
+    if (demo.session) {
+      var sid = demo.session.id;
+      if (url.pathname === "/api/session/" + sid) return demoInfo().then(function (info) { return json(info); });
+      if (url.pathname === "/api/session/" + sid + "/message") return Promise.resolve(json({ data: demo.session.messages }));
+      if (url.pathname === "/api/session") {
+        var listName = fixtureName(url.pathname, url.search.slice(1));
+        return loadFixture(listName).then(function (rec) {
+          var listBody = rec ? withFreshTimes(listName, rec) : Promise.resolve('{"data":[]}');
+          return Promise.all([listBody, demoInfo()]).then(function (got) {
+            var list = JSON.parse(got[0]);
+            list.data = [got[1]].concat(list.data || []);
+            return json(list);
+          });
+        });
+      }
+      // Everything else about the demo session (context, stats, diff, inbox ...) reads like the curated one.
+      if ((url.pathname + url.search).indexOf(sid) !== -1) {
+        url = new URL((url.pathname + url.search).split(sid).join(CURATED), location.href);
+      }
+    }
     if (url.pathname === "/api/experimental/findings") return findings(url);
     var detail = url.pathname.match(/^\/api\/experimental\/findings\/([^/]+)$/);
     if (detail) return findingDetail(detail[1]);
@@ -196,12 +468,6 @@
     );
   };
 
-  // Keeps an EventSource from reconnecting to a server that is not there.
-  window.EventSource = function () {
-    this.readyState = 1;
-    this.close = function () { this.readyState = 2; };
-    this.addEventListener = this.removeEventListener = function () {};
-  };
 
   // Clicks the first element matching `spec` once it is on screen (tries for a few seconds).
   var clickWhenReady = function (spec) {

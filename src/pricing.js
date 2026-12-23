@@ -14,14 +14,14 @@ export const PRODUCTS = [
     tag: "Cloud",
     description: "Cloud control plane for persistent temporal knowledge graphs, global security intelligence APIs, team workspaces and multi-cloud sync.",
     price: "API credits + team seats",
-    cta: { label: "Coming soon" },
+    cta: { label: "Log in to Intel", href: "https://intel.belluai.com", external: true },
   },
   {
     name: "Bellu Enterprise",
     tag: "Enterprise",
     description: "Air-gapped or VPC deployment, offensive AI stack, custom fine-tuned security models and SLAs.",
     price: "Custom annual contract",
-    cta: { label: "Contact us", href: "https://belluai.com", external: true },
+    cta: { label: "Contact us", href: "mailto:b.santhosh@belluai.com" },
   },
 ];
 
