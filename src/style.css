@@ -245,7 +245,7 @@ body.dark-theme .hero-tiles li:nth-child(9) { --tile-bg: #5a4630; }
   --lift: 8px;
   --edge: #0a0a0a;
   --lift-ease: cubic-bezier(0.37, 0, 0.63, 1); /* ease-in-out sine: no sudden start or stop */
-  --lift-time: 0.8s;
+  --lift-time: 0.65s;
   box-shadow:
     0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge),
     0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge),
@@ -269,7 +269,7 @@ body.dark-theme .hero-tiles li:nth-child(9) { --tile-bg: #5a4630; }
     linear-gradient(var(--edge), var(--edge)) left bottom / 6px 1.5px no-repeat,
     linear-gradient(var(--edge), var(--edge)) left bottom / 1.5px 6px no-repeat;
   opacity: 0;
-  transition: opacity 0.4s ease 0.2s;
+  transition: opacity 0.3s ease 0.15s;
   pointer-events: none;
 }
 @media (hover: hover) {
@@ -281,7 +281,7 @@ body.dark-theme .hero-tiles li:nth-child(9) { --tile-bg: #5a4630; }
     box-shadow:
       -1px 1px 0 var(--edge), -2px 2px 0 var(--edge), -3px 3px 0 var(--edge), -4px 4px 0 var(--edge),
       -5px 5px 0 var(--edge), -6px 6px 0 var(--edge), -7px 7px 0 var(--edge), -8px 8px 0 var(--edge),
-      0 0 0 8px var(--paper);
+      0 0 0 0 var(--paper); /* the 8px page-coloured gap frame shrinks away, so no white block shows around the lifted tile */
   }
   .hero-tiles li:hover::after { opacity: 1; }
 }
@@ -290,7 +290,7 @@ body.dark-theme .hero-tiles li:nth-child(9) { --tile-bg: #5a4630; }
    visitor's own hover, so it keeps its slow, smooth timing there too. */
 @media (prefers-reduced-motion: reduce) {
   .hero-tiles li { transition-duration: var(--lift-time), var(--lift-time), 0s !important; }
-  .hero-tiles li::after { transition-duration: 0.4s !important; }
+  .hero-tiles li::after { transition-duration: 0.3s !important; }
 }
 /* Black would vanish on the dark page, so the lifted edge is a mid grey in the dark theme. */
 body.dark-theme .hero-tiles li { --edge: #4a4e48; }
