@@ -243,3 +243,29 @@ export function startHeroDemo({ container, frame, cursor, hint, layoutWidth }) {
   };
   waitForApp();
 }
+
+/**
+ * Keeps an embedded app frame cheap. The app has endless decorative animations (loaders, shimmer, spinning
+ * cubes) that kept the page's main thread busy even when nothing happened. They are paused, and new ones are
+ * paused as the app renders them. While the frame is off screen it is hidden, so it is not painted at all.
+ */
+export function calmFrame(frame, container = frame) {
+  if (!frame) return;
+  let visible = true;
+  const pauseEndless = () => {
+    const doc = frame.contentDocument;
+    if (!doc?.getAnimations) return;
+    for (const animation of doc.getAnimations()) {
+      if (animation.playState === "running" && animation.effect?.getTiming?.().iterations === Infinity) animation.pause();
+    }
+  };
+  const timer = window.setInterval(() => { if (visible && !document.hidden) pauseEndless(); }, 1500);
+  frame.addEventListener("load", () => window.setTimeout(pauseEndless, 300));
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      frame.style.visibility = visible ? "" : "hidden";
+    }, { rootMargin: "200px 0px" }).observe(container);
+  }
+  return () => window.clearInterval(timer);
+}

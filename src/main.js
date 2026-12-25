@@ -6,7 +6,7 @@ import "./theme.js";
 import "./header.js";
 import { renderPricing } from "./pricing.js";
 import { POSTS, artSvg } from "./posts.js";
-import { createRouteSwitcher, fitFrame, forwardWheel, startHeroDemo } from "./app-embed.js";
+import { calmFrame, createRouteSwitcher, fitFrame, forwardWheel, startHeroDemo } from "./app-embed.js";
 renderPricing(document.querySelector("#price-grid"));
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -450,19 +450,28 @@ if (sourcesScene && sourceList && !sourcesScene.closest("[hidden]")) renderSourc
 const HERO_LAYOUT_WIDTH = 1280;
 const EXPLORER_LAYOUT_WIDTH = 1024;
 const heroApp = $("#hero-app");
+// Phones and tablets: the frame is scaled down to a few hundred pixels, so the automatic tour is hard to follow
+// and costs a lot of CPU. They get the app at rest (still usable by tapping) without the demo cursor.
+const LITE = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 if (heroApp) {
   fitFrame(heroApp, HERO_LAYOUT_WIDTH);
-  startHeroDemo({
-    container: heroApp,
-    frame: $("iframe", heroApp),
-    cursor: $("#demo-cursor"),
-    hint: $("#demo-hint"),
-    layoutWidth: HERO_LAYOUT_WIDTH,
-  });
+  calmFrame($("iframe", heroApp), heroApp);
+  if (LITE) {
+    heroApp.classList.add("is-lite");
+  } else {
+    startHeroDemo({
+      container: heroApp,
+      frame: $("iframe", heroApp),
+      cursor: $("#demo-cursor"),
+      hint: $("#demo-hint"),
+      layoutWidth: HERO_LAYOUT_WIDTH,
+    });
+  }
 }
 const explorerApp = $("#explorer-app");
 const explorerScreen = $(".security-screen-live");
 if (explorerScreen) fitFrame(explorerScreen, EXPLORER_LAYOUT_WIDTH);
+if (explorerApp) calmFrame(explorerApp, explorerScreen ?? explorerApp);
 const showFeaturePage = explorerApp ? createRouteSwitcher(explorerApp) : () => {};
 forwardWheel(lenis);
 
@@ -1102,73 +1111,85 @@ if (counters.length && "IntersectionObserver" in window && !reduceMotion) {
     });
   }
   // Every installer in a dropdown next to each download button, for other systems and CPUs.
-  // Names are the stable (unversioned) assets of the latest release.
+  // Names are the stable (unversioned) assets of the latest release. The menu floats above the
+  // page (fixed, attached to <body>), so it never resizes or is clipped by the card it opens from.
+  const osIcon = {
+    apple: '<path d="M16.37 12.6c-.03-2.68 2.19-3.97 2.29-4.03-1.25-1.82-3.19-2.07-3.88-2.1-1.65-.17-3.22.97-4.06.97-.84 0-2.13-.95-3.5-.92-1.8.03-3.46 1.05-4.39 2.66-1.87 3.25-.48 8.06 1.34 10.7.89 1.29 1.95 2.74 3.35 2.69 1.34-.05 1.85-.87 3.47-.87 1.62 0 2.08.87 3.5.84 1.45-.03 2.36-1.31 3.24-2.61 1.02-1.5 1.44-2.95 1.47-3.02-.03-.01-2.81-1.08-2.83-4.31ZM13.7 4.7c.74-.9 1.24-2.14 1.1-3.38-1.07.04-2.36.71-3.12 1.6-.68.79-1.28 2.06-1.12 3.27 1.18.09 2.39-.6 3.14-1.49Z"/>',
+    windows: '<path d="M3 5.2 10.4 4.2v7.1H3V5.2Zm8.3-1.1L21 2.8v8.5h-9.7V4.1ZM3 12.7h7.4v7.1L3 18.8v-6.1Zm8.3 0H21v8.5l-9.7-1.3v-7.2Z"/>',
+    linux: '<path fill-rule="evenodd" d="M12 1.8c2.4 0 3.7 1.9 3.7 4.3 0 1.3.3 2.2 1 3.3 1.4 2 2.5 4.1 2.5 6.4 0 1.1-.3 2-.8 2.7.9.4 1.9.9 1.9 1.6 0 .9-1.6 1.4-3.2 1.6-1.1.1-2-.4-2.6-1-.8.2-1.6.3-2.5.3s-1.7-.1-2.5-.3c-.6.6-1.5 1.1-2.6 1-1.6-.2-3.2-.7-3.2-1.6 0-.7 1-1.2 1.9-1.6-.5-.7-.8-1.6-.8-2.7 0-2.3 1.1-4.4 2.5-6.4.7-1.1 1-2 1-3.3 0-2.4 1.3-4.3 3.7-4.3Zm0 8.4c-1.9 0-3.6 2.6-3.6 5.6 0 2 1.6 3 3.6 3s3.6-1 3.6-3c0-3-1.7-5.6-3.6-5.6ZM10.4 5.2a.9 1.1 0 1 0 0 2.2.9 1.1 0 0 0 0-2.2Zm3.2 0a.9 1.1 0 1 0 0 2.2.9 1.1 0 0 0 0-2.2ZM10.6 8l1.4 1 1.4-1-1.4-.6-1.4.6Z"/>',
+    all: '<path d="M14 3h7v7h-2V6.4l-8.3 8.3-1.4-1.4L17.6 5H14V3ZM5 5h6v2H5v12h12v-6h2v8H3V5h2Z"/>',
+  };
+  const icon = (name) => `<svg class="dl-os-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false">${osIcon[name]}</svg>`;
   const installers = [
-    { group: "Windows", label: "Windows (x64)", ext: ".exe", file: "bellu-code-windows-x64.exe" },
-    { group: "macOS", label: "macOS (Apple silicon)", ext: ".dmg", file: "bellu-code-mac-arm64.dmg" },
-    { group: "macOS", label: "macOS (Intel)", ext: ".dmg", file: "bellu-code-mac-x64.dmg" },
-    { group: "Linux", label: "Linux (x64)", ext: ".AppImage", file: "bellu-code-linux-x64.AppImage" },
-    { group: "Linux", label: "Linux (x64)", ext: ".deb", file: "bellu-code-linux-x64.deb" },
-    { group: "Linux", label: "Linux (ARM64)", ext: ".AppImage", file: "bellu-code-linux-arm64.AppImage" },
-    { group: "Linux", label: "Linux (ARM64)", ext: ".deb", file: "bellu-code-linux-arm64.deb" },
+    { os: "apple", label: "macOS (Apple silicon)", ext: ".dmg", file: "bellu-code-mac-arm64.dmg" },
+    { os: "apple", label: "macOS (Intel)", ext: ".dmg", file: "bellu-code-mac-x64.dmg" },
+    { os: "windows", label: "Windows (x64)", ext: ".exe", file: "bellu-code-windows-x64.exe" },
+    { os: "linux", label: "Linux (.deb, x64)", ext: ".deb", file: "bellu-code-linux-x64.deb" },
+    { os: "linux", label: "Linux (.deb, ARM64)", ext: ".deb", file: "bellu-code-linux-arm64.deb" },
+    { os: "linux", label: "Linux (AppImage, x64)", ext: ".AppImage", file: "bellu-code-linux-x64.AppImage" },
+    { os: "linux", label: "Linux (AppImage, ARM64)", ext: ".AppImage", file: "bellu-code-linux-arm64.AppImage" },
   ];
   const menus = [];
   $$("[data-os-download]").forEach((link, index) => {
+    const isCard = link.classList.contains("download-cta");
     const wrap = document.createElement("div");
-    wrap.className = "dl-split" + (link.classList.contains("download-cta") ? " dl-split-card" : "");
+    wrap.className = "dl-split" + (isCard ? " dl-split-card" : "");
     link.before(wrap);
     wrap.append(link);
     const toggle = document.createElement("button");
     toggle.type = "button";
-    toggle.className = (link.classList.contains("download-cta") ? "download-cta" : "button button-dark") + " dl-toggle";
+    toggle.className = (isCard ? "download-cta" : "button button-dark") + " dl-toggle";
     toggle.setAttribute("aria-haspopup", "menu");
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-label", "Other platforms");
     toggle.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    wrap.append(toggle);
     const menu = document.createElement("div");
     menu.className = "dl-menu";
     menu.id = `dl-menu-${index}`;
     menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", "Download for another platform");
     menu.hidden = true;
     toggle.setAttribute("aria-controls", menu.id);
-    let lastGroup = "";
-    for (const item of installers) {
-      if (item.group !== lastGroup) {
-        const head = document.createElement("p");
-        head.className = "dl-menu-group";
-        head.textContent = item.group;
-        menu.append(head);
-        lastGroup = item.group;
-      }
+    const item = (href, iconName, label, ext, extra = "") => {
       const a = document.createElement("a");
       a.setAttribute("role", "menuitem");
-      a.href = `${base}/download/${item.file}`;
+      a.className = extra;
+      a.href = href;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.innerHTML = `<span>${item.label}</span><small>${item.ext}</small>`;
-      menu.append(a);
-    }
-    const all = document.createElement("a");
-    all.setAttribute("role", "menuitem");
-    all.className = "dl-menu-all";
-    all.href = "https://github.com/dhana0123/bellu-code/releases";
-    all.target = "_blank";
-    all.rel = "noopener noreferrer";
-    all.innerHTML = "<span>All releases</span><small>&#8599;</small>";
-    menu.append(all);
-    wrap.append(toggle, menu);
+      a.innerHTML = `${icon(iconName)}<span>${label}</span><small>${ext}</small>`;
+      return a;
+    };
+    installers.forEach((it) => menu.append(item(`${base}/download/${it.file}`, it.os, it.label, it.ext)));
+    menu.append(item("https://github.com/dhana0123/bellu-code/releases", "all", "All releases", "GitHub", "dl-menu-all"));
+    document.body.append(menu);
     const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+    // Below the button when it fits, otherwise above; never outside the viewport.
+    const place = () => {
+      const r = wrap.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const width = Math.min(Math.max(r.width, 280), vw - 16);
+      menu.style.width = `${width}px`;
+      menu.style.left = `${Math.max(8, Math.min(r.left, vw - width - 8))}px`;
+      const h = menu.offsetHeight;
+      const below = r.bottom + 6;
+      const up = below + h > window.innerHeight - 8 && r.top - h - 6 >= 8;
+      menu.style.top = `${up ? r.top - h - 6 : below}px`;
+      menu.classList.toggle("is-up", up);
+    };
     const close = (focusToggle) => {
       if (menu.hidden) return;
       menu.hidden = true;
       toggle.setAttribute("aria-expanded", "false");
-      if (focusToggle) toggle.focus();
+      if (focusToggle) toggle.focus({ preventScroll: true });
     };
     const open = () => {
-      menus.forEach((m) => m !== close && m());
+      menus.forEach((m) => m !== close && m(false));
       menu.hidden = false;
+      place();
       toggle.setAttribute("aria-expanded", "true");
-      items()[0]?.focus();
+      items()[0]?.focus({ preventScroll: true });
     };
     menus.push(close);
     toggle.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden ? open() : close(false); });
@@ -1178,11 +1199,15 @@ if (counters.length && "IntersectionObserver" in window && !reduceMotion) {
       if (e.key === "Escape") { e.preventDefault(); close(true); }
       else if (e.key === "ArrowDown") { e.preventDefault(); list[(at + 1) % list.length].focus(); }
       else if (e.key === "ArrowUp") { e.preventDefault(); list[(at - 1 + list.length) % list.length].focus(); }
-      else if (e.key === "Tab") close(false);
+      else if (e.key === "Tab") close(true);
     });
     menu.addEventListener("click", (e) => { if (e.target.closest('[role="menuitem"]')) close(false); });
   });
-  document.addEventListener("click", (e) => { if (!e.target.closest(".dl-split")) menus.forEach((close) => close(false)); });
+  const closeAll = () => menus.forEach((close) => close(false));
+  document.addEventListener("click", (e) => { if (!e.target.closest(".dl-split, .dl-menu")) closeAll(); });
+  // A fixed menu would drift away from its button, so scrolling or resizing closes it.
+  window.addEventListener("scroll", closeAll, { passive: true });
+  window.addEventListener("resize", closeAll, { passive: true });
   // Safari and Firefox do not report the CPU, so only Chromium browsers can switch an Intel Mac to x64.
   if (os === "mac") {
     navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then(({ architecture }) => {
