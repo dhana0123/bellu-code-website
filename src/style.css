@@ -698,6 +698,38 @@ body.dark-theme .sources-cards article:hover .sources-card-tag { background: #ff
 .download-cta:hover { background: #262626; }
 .download-cta span { transition: transform 0.2s var(--ease); }
 .download-cta:hover span { transform: translateX(3px); }
+/* Download button + "other platforms" dropdown (built in main.js). */
+.dl-split { position: relative; display: flex; gap: 1px; }
+.hero-actions .dl-split { flex: 1 1 220px; }
+.dl-split > [data-os-download] { flex: 1 1 auto; min-width: 0; }
+.dl-split-card { margin: 12px; }
+.dl-split-card > .download-cta { margin: 0; }
+.dl-toggle { flex: none; justify-content: center; min-width: 0; width: 44px; padding: 0; border: 0; cursor: pointer; }
+.dl-toggle svg { transition: transform 0.25s var(--ease); }
+.dl-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.download-cta.dl-toggle:hover svg { transform: none; }
+.download-cta.dl-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.dl-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  width: max(100%, 260px);
+  padding: 6px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgb(0 0 0 / 14%);
+  animation: dl-menu-in 0.18s var(--ease);
+}
+.dl-menu[hidden] { display: none; }
+.dl-menu-group { margin: 8px 8px 4px; color: var(--muted); font: 500 11px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; }
+.dl-menu a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 8px; font: 500 13px var(--sans); }
+.dl-menu a small { color: var(--muted); font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.dl-menu a:hover, .dl-menu a:focus-visible { background: var(--soft); outline: none; }
+.dl-menu-all { margin-top: 6px; border-top: 1px solid var(--line); }
+@keyframes dl-menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dl-menu { animation: none; } }
 /* Dark theme: dark card and light text; the button turns light. The card art keeps its pastel scene. */
 body.dark-theme .download-card { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 body.dark-theme .download-card p { color: var(--muted); }

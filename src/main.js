@@ -1,5 +1,6 @@
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { splitBlurText } from "./blur-text.js";
 import "./style.css";
 import "./theme.js";
 import "./header.js";
@@ -1100,6 +1101,88 @@ if (counters.length && "IntersectionObserver" in window && !reduceMotion) {
       if (name) name.textContent = target.name;
     });
   }
+  // Every installer in a dropdown next to each download button, for other systems and CPUs.
+  // Names are the stable (unversioned) assets of the latest release.
+  const installers = [
+    { group: "Windows", label: "Windows (x64)", ext: ".exe", file: "bellu-code-windows-x64.exe" },
+    { group: "macOS", label: "macOS (Apple silicon)", ext: ".dmg", file: "bellu-code-mac-arm64.dmg" },
+    { group: "macOS", label: "macOS (Intel)", ext: ".dmg", file: "bellu-code-mac-x64.dmg" },
+    { group: "Linux", label: "Linux (x64)", ext: ".AppImage", file: "bellu-code-linux-x64.AppImage" },
+    { group: "Linux", label: "Linux (x64)", ext: ".deb", file: "bellu-code-linux-x64.deb" },
+    { group: "Linux", label: "Linux (ARM64)", ext: ".AppImage", file: "bellu-code-linux-arm64.AppImage" },
+    { group: "Linux", label: "Linux (ARM64)", ext: ".deb", file: "bellu-code-linux-arm64.deb" },
+  ];
+  const menus = [];
+  $$("[data-os-download]").forEach((link, index) => {
+    const wrap = document.createElement("div");
+    wrap.className = "dl-split" + (link.classList.contains("download-cta") ? " dl-split-card" : "");
+    link.before(wrap);
+    wrap.append(link);
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = (link.classList.contains("download-cta") ? "download-cta" : "button button-dark") + " dl-toggle";
+    toggle.setAttribute("aria-haspopup", "menu");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Other platforms");
+    toggle.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    const menu = document.createElement("div");
+    menu.className = "dl-menu";
+    menu.id = `dl-menu-${index}`;
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    toggle.setAttribute("aria-controls", menu.id);
+    let lastGroup = "";
+    for (const item of installers) {
+      if (item.group !== lastGroup) {
+        const head = document.createElement("p");
+        head.className = "dl-menu-group";
+        head.textContent = item.group;
+        menu.append(head);
+        lastGroup = item.group;
+      }
+      const a = document.createElement("a");
+      a.setAttribute("role", "menuitem");
+      a.href = `${base}/download/${item.file}`;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.innerHTML = `<span>${item.label}</span><small>${item.ext}</small>`;
+      menu.append(a);
+    }
+    const all = document.createElement("a");
+    all.setAttribute("role", "menuitem");
+    all.className = "dl-menu-all";
+    all.href = "https://github.com/dhana0123/bellu-code/releases";
+    all.target = "_blank";
+    all.rel = "noopener noreferrer";
+    all.innerHTML = "<span>All releases</span><small>&#8599;</small>";
+    menu.append(all);
+    wrap.append(toggle, menu);
+    const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+    const close = (focusToggle) => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+      if (focusToggle) toggle.focus();
+    };
+    const open = () => {
+      menus.forEach((m) => m !== close && m());
+      menu.hidden = false;
+      toggle.setAttribute("aria-expanded", "true");
+      items()[0]?.focus();
+    };
+    menus.push(close);
+    toggle.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden ? open() : close(false); });
+    menu.addEventListener("keydown", (e) => {
+      const list = items();
+      const at = list.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); close(true); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); list[(at + 1) % list.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); list[(at - 1 + list.length) % list.length].focus(); }
+      else if (e.key === "Tab") close(false);
+    });
+    menu.addEventListener("click", (e) => { if (e.target.closest('[role="menuitem"]')) close(false); });
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".dl-split")) menus.forEach((close) => close(false)); });
   // Safari and Firefox do not report the CPU, so only Chromium browsers can switch an Intel Mac to x64.
   if (os === "mac") {
     navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then(({ architecture }) => {
