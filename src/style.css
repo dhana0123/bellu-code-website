@@ -285,7 +285,13 @@ body.dark-theme .hero-tiles li:nth-child(9) { --tile-bg: #5a4630; }
   }
   .hero-tiles li:hover::after { opacity: 1; }
 }
-@media (prefers-reduced-motion: reduce) { .hero-tiles li { transition: none; } }
+/* Reduced motion (for example Windows "Animation effects" off) cuts every transition to ~0s in the global
+   rule further down, which made the tile pop up instantly. The lift is small (8px) and only follows the
+   visitor's own hover, so it keeps its slow, smooth timing there too. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-tiles li { transition-duration: var(--lift-time), var(--lift-time), 0s !important; }
+  .hero-tiles li::after { transition-duration: 0.9s !important; }
+}
 /* Black would vanish on the dark page, so the lifted edge is a mid grey in the dark theme. */
 body.dark-theme .hero-tiles li { --edge: #4a4e48; }
 body.dark-theme .hero-tiles li::after { background:
