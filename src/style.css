@@ -236,6 +236,57 @@ body.dark-theme .hero-tiles .t-c { --tile-bg: #5e3a55; }
 body.dark-theme .hero-tiles li:nth-child(7) { --tile-bg: #2f4a37; }
 body.dark-theme .hero-tiles li:nth-child(9) { --tile-bg: #5a4630; }
 .hero-tiles .face small { color: var(--muted); font-family: var(--sans); font-size: 11px; letter-spacing: 0; }
+/* Hover: the tile lifts up and to the right and leaves a solid extruded edge
+   (stacked hard shadows give the slanted corners), with a corner mark top-right. */
+/* Resting state has the same nine shadows as the hover state, all at 0 offset (hidden
+   behind the tile), so the edge grows out smoothly instead of snapping in. */
+.hero-tiles li {
+  position: relative;
+  --lift: 8px;
+  --edge: #0a0a0a;
+  --ease: cubic-bezier(0.45, 0, 0.2, 1);
+  box-shadow:
+    0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge),
+    0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge),
+    0 0 0 8px var(--paper);
+  transition: transform 1.8s var(--ease), box-shadow 1.8s var(--ease);
+}
+.hero-tiles li::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  background:
+    linear-gradient(var(--edge), var(--edge)) right top / 6px 1.5px no-repeat,
+    linear-gradient(var(--edge), var(--edge)) right top / 1.5px 6px no-repeat,
+    linear-gradient(var(--edge), var(--edge)) left bottom / 6px 1.5px no-repeat,
+    linear-gradient(var(--edge), var(--edge)) left bottom / 1.5px 6px no-repeat;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.6s;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .hero-tiles li:hover {
+    z-index: 4;
+    transform: translate(var(--lift), calc(-1 * var(--lift)));
+    box-shadow:
+      -1px 1px 0 var(--edge), -2px 2px 0 var(--edge), -3px 3px 0 var(--edge), -4px 4px 0 var(--edge),
+      -5px 5px 0 var(--edge), -6px 6px 0 var(--edge), -7px 7px 0 var(--edge), -8px 8px 0 var(--edge),
+      0 0 0 8px var(--paper);
+  }
+  .hero-tiles li:hover::after { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-tiles li { transition: none; } }
+/* Black would vanish on the dark page, so the lifted edge is a mid grey in the dark theme. */
+body.dark-theme .hero-tiles li { --edge: #4a4e48; }
+body.dark-theme .hero-tiles li::after { background:
+    linear-gradient(var(--muted), var(--muted)) right top / 6px 1.5px no-repeat,
+    linear-gradient(var(--muted), var(--muted)) right top / 1.5px 6px no-repeat,
+    linear-gradient(var(--muted), var(--muted)) left bottom / 6px 1.5px no-repeat,
+    linear-gradient(var(--muted), var(--muted)) left bottom / 1.5px 6px no-repeat; }
 @media (max-width: 560px) { .hero-tiles .face small { display: none; } }
 
 /* Desktop app preview inside the hero stage. Fixed light colours so it reads
@@ -704,14 +755,22 @@ body.dark-theme .change-row:hover .update-tag { background: #fff; }
 }
 
 /* Mission split: logo card + saturated green card */
-.mission { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.mission-logo { display: grid; place-items: center; min-height: 420px; padding: 40px; background: var(--soft); }
-.bellu-ai-mark { padding: 0.18em 0.42em; background: #0a0a0a; color: #fff; font: 700 clamp(40px, 5vw, 76px)/1.1 var(--sans); letter-spacing: -0.01em; white-space: nowrap; }
-.mission-card { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 32px; background: var(--green); color: #0a0a0a; }
-.mission-card .tag { background: #0a0a0a; color: #fff; }
-.mission-card h2 { max-width: 13ch; font-size: clamp(32px, 3.6vw, 54px); }
-.mission-card p:not(.tag) { max-width: 460px; margin-top: 20px; font-size: 15px; }
-.mission-card .text-link { width: fit-content; padding-bottom: 4px; border-bottom: 1px solid #0a0a0a; }
+/* "Built by Bellu AI": logo panel + quote card, shared by the home and graph pages. */
+.bellu-quote { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; padding: 16px; background: var(--soft); }
+.bellu-quote-logo { display: grid; place-items: center; min-height: 320px; padding: 40px; background: #dde2dc; }
+.bellu-quote-logo img { width: min(240px, 70%); height: auto; }
+a.bellu-quote-logo { transition: background-color 0.2s; }
+a.bellu-quote-logo:hover { background: #d3d9d2; }
+a.bellu-quote-logo:hover img { transform: scale(1.03); }
+.bellu-quote-logo img { transition: transform 0.2s; }
+a.bellu-quote-logo:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.bellu-quote-body { display: flex; flex-direction: column; justify-content: center; gap: 24px; margin: 0; padding: 16px 16px 16px 0; }
+.bellu-quote-mark { display: grid; place-items: center; width: 32px; height: 32px; padding-top: 10px; background: #0a0a0a; color: #fff; font: 700 28px/1 Georgia, "Times New Roman", serif; }
+.bellu-quote blockquote { margin: 0; }
+.bellu-quote-text { max-width: 30ch; margin: 0; color: var(--ink); font-size: clamp(24px, 2.6vw, 34px); line-height: 1.3; letter-spacing: -0.02em; }
+.bellu-quote figcaption { color: var(--muted); font-size: 12px; }
+.bellu-quote figcaption a { color: var(--ink); font-weight: 500; }
+.bellu-quote figcaption a:hover { text-decoration: underline; }
 
 /* Blog */
 .blog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
@@ -767,9 +826,26 @@ body.dark-theme .change-row:hover .update-tag { background: #fff; }
 .footer-wordmark img { width: 100%; height: auto; }
 
 /* Scroll reveal (enabled by JS) */
-.js [data-reveal], .js [data-stagger] > * { opacity: 0; transform: translateY(24px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
-.js [data-reveal].is-in, .js [data-stagger].is-in > * { opacity: 1; transform: none; }
+/* Blur reveal: content sharpens from a soft blur as it scrolls into view. */
+.js [data-reveal], .js [data-stagger] > * {
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(24px) scale(0.98);
+  transition: opacity 0.8s var(--ease), filter 0.8s var(--ease), transform 0.8s var(--ease);
+  will-change: opacity, filter, transform;
+}
+.js [data-reveal].is-in, .js [data-stagger].is-in > * {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  will-change: auto;
+}
 
+/* Blocks with split text: the words carry the blur, the block only fades. */
+.js [data-reveal][data-has-words] { filter: none; transform: none; transition: opacity 0.4s var(--ease); }
+.js [data-reveal][data-has-words].is-in { opacity: 1; }
+.js .bw { display: inline-block; opacity: 0; filter: blur(12px); transform: translateY(0.35em); transition: opacity 0.7s var(--ease), filter 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: calc(var(--i, 0) * 45ms); }
+.js .is-in .bw { opacity: 1; filter: none; transform: none; }
 /* Narrow desktop: keep all nav links on one line */
 .nav-links > a, .nav-dropdown > summary { white-space: nowrap; }
 @media (min-width: 1025px) and (max-width: 1280px) {
@@ -806,8 +882,9 @@ body.dark-theme .change-row:hover .update-tag { background: #fff; }
   .explorer-detail { min-height: 0; flex-direction: column; align-items: stretch; padding: 0; }
   .explorer-scene { position: relative; width: 100%; height: 280px; }
   .explorer-detail-content { width: auto; margin: 0 12px 12px; }
-  .mission { grid-template-columns: 1fr; }
-  .mission-logo { min-height: 240px; }
+  .bellu-quote { grid-template-columns: 1fr; }
+  .bellu-quote-logo { min-height: 200px; }
+  .bellu-quote-body { padding: 8px; }
   .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* One column, so the buttons can't push past the screen edge. */
   .sources-head { grid-template-columns: minmax(0, 1fr); }
@@ -1062,13 +1139,8 @@ a.price-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px;
 .price-grid.sig-two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 40px; }
 .sig-two .price-card { min-height: 260px; }
 .sig-card-cta { margin-top: auto !important; }
-.sig-company { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: center; }
-.sig-company h2 { max-width: 16ch; margin: 14px 0 20px; }
-.sig-company .sig-intro { margin: 0 0 24px; }
-.sig-company-art { display: grid; place-items: center; aspect-ratio: 4 / 3; background-color: var(--mint); background-image: linear-gradient(rgb(255 255 255 / 60%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 60%) 1px, transparent 1px); background-size: 24px 24px; }
-.sig-company-art img { width: 120px; height: 120px; }
 @media (max-width: 1024px) {
-  .sig-hero-grid, .sig-pipeline, .sig-company { grid-template-columns: 1fr; }
+  .sig-hero-grid, .sig-pipeline { grid-template-columns: 1fr; }
   .sig-pipeline-art { position: static; max-width: 360px; }
 }
 @media (max-width: 640px) {
@@ -1083,9 +1155,11 @@ body.dark-theme .sources-cards article:nth-child(1):hover { background: #1f3a29;
 body.dark-theme .change-row[data-kind="improved"]:hover,
 body.dark-theme .sources-cards article:nth-child(2):hover { background: #1e2d45; }
 body.dark-theme .sources-cards article:nth-child(3):hover { background: #2e2547; }
-body.dark-theme .mission-card { background: #14532d; color: var(--ink); }
-body.dark-theme .mission-card .tag { background: var(--green); color: #0a0a0a; }
-body.dark-theme .mission-card .text-link { border-bottom-color: var(--ink); }
+/* Dark theme: dark logo panel with the dark-ink logo inverted to light. */
+body.dark-theme .bellu-quote-mark { background: #3a3e38; color: var(--ink); }
+body.dark-theme .bellu-quote-logo { background: #2a2d29; }
+body.dark-theme a.bellu-quote-logo:hover { background: #333731; }
+body.dark-theme .bellu-quote-logo img { filter: invert(1) brightness(0.78); }
 
 /* Landing page blog carousel */
 .home-blog-actions { display: flex; align-items: center; gap: 8px; }

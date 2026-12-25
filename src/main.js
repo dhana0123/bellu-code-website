@@ -893,6 +893,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 // Section fade-up and staggered children.
 if ("IntersectionObserver" in window && !reduceMotion) {
   document.documentElement.classList.add("js");
+  splitBlurText();
   $$("[data-stagger]").forEach((group) => {
     [...group.children].forEach((child, index) => { child.style.transitionDelay = `${index * 50}ms`; });
   });

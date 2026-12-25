@@ -1,3 +1,4 @@
+import { splitBlurText } from "./blur-text.js";
 import "./style.css";
 import "./theme.js";
 import "./header.js";
