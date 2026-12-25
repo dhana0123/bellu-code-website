@@ -244,12 +244,16 @@ body.dark-theme .hero-tiles li:nth-child(9) { --tile-bg: #5a4630; }
   position: relative;
   --lift: 8px;
   --edge: #0a0a0a;
-  --ease: cubic-bezier(0.45, 0, 0.2, 1);
+  --lift-ease: cubic-bezier(0.37, 0, 0.63, 1); /* ease-in-out sine: no sudden start or stop */
+  --lift-time: 2.2s;
   box-shadow:
     0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge),
     0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge), 0 0 0 var(--edge),
     0 0 0 8px var(--paper);
-  transition: transform 1.8s var(--ease), box-shadow 1.8s var(--ease);
+  z-index: 3;
+  will-change: transform;
+  /* Leaving: the tile keeps its raised z-index until it has settled, then drops back. */
+  transition: transform var(--lift-time) var(--lift-ease), box-shadow var(--lift-time) var(--lift-ease), z-index 0s linear var(--lift-time);
 }
 .hero-tiles li::after {
   content: "";
@@ -270,7 +274,9 @@ body.dark-theme .hero-tiles li:nth-child(9) { --tile-bg: #5a4630; }
 }
 @media (hover: hover) {
   .hero-tiles li:hover {
-    z-index: 4;
+    z-index: 5;
+    /* Entering: raise above the neighbours at once, then lift slowly. */
+    transition: transform var(--lift-time) var(--lift-ease), box-shadow var(--lift-time) var(--lift-ease), z-index 0s;
     transform: translate(var(--lift), calc(-1 * var(--lift)));
     box-shadow:
       -1px 1px 0 var(--edge), -2px 2px 0 var(--edge), -3px 3px 0 var(--edge), -4px 4px 0 var(--edge),
