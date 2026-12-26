@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Coding agents ship features fast and insecure code just as fast. Why Bellu Code builds security into code generation, and what our benchmarks show so far." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="keywords" content="security-first coding agent, secure AI coding agent, AI coding vulnerability benchmark, open-source security coding agent" />
+    <meta name="author" content="Santhosh Naik B" />
+    <link rel="canonical" href="https://code.belluai.com/blog/first-security-first-coding-agent" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/src/images/only-logo-square.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bellu Code" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Why We Built the First Security-First Coding Agent (Without Sacrificing Cursor-Level Speed)" />
+    <meta property="og:description" content="Coding agents ship features fast and insecure code just as fast. Why Bellu Code builds security into code generation, and what our benchmarks show so far." />
+    <meta property="og:url" content="https://code.belluai.com/blog/first-security-first-coding-agent" />
+    <meta property="og:image" content="https://code.belluai.com/og-image.png" />
+    <meta property="og:image:width" content="1672" />
+    <meta property="og:image:height" content="941" />
+    <meta property="og:image:alt" content="Bellu Code, the security-first coding agent" />
+    <meta property="article:published_time" content="2026-12-26" />
+    <meta property="article:section" content="Engineering" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Why We Built the First Security-First Coding Agent (Without Sacrificing Cursor-Level Speed)" />
+    <meta name="twitter:description" content="Coding agents ship features fast and insecure code just as fast. Why Bellu Code builds security into code generation, and what our benchmarks show so far." />
+    <meta name="twitter:image" content="https://code.belluai.com/og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BlogPosting",
+            "headline": "Why We Built the First Security-First Coding Agent (Without Sacrificing Cursor-Level Speed)",
+            "description": "Coding agents ship features fast and insecure code just as fast. Why Bellu Code builds security into code generation, and what our benchmarks show so far.",
+            "datePublished": "2026-12-26",
+            "articleSection": "Engineering",
+            "image": "https://code.belluai.com/og-image.png",
+            "mainEntityOfPage": "https://code.belluai.com/blog/first-security-first-coding-agent",
+            "author": { "@type": "Person", "name": "Santhosh Naik B" },
+            "publisher": {
+              "@type": "Organization",
+              "name": "Bellu AI",
+              "url": "https://belluai.com",
+              "logo": { "@type": "ImageObject", "url": "https://code.belluai.com/apple-touch-icon.png" }
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://code.belluai.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://code.belluai.com/blog" },
+              { "@type": "ListItem", "position": 3, "name": "Why We Built the First Security-First Coding Agent" }
+            ]
+          }
+        ]
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+    <title>Why We Built the First Security-First Coding Agent (Without Sacrificing Cursor-Level Speed) | Bellu Code</title>
+  </head>
+  <body>
+    <script>try{var t=localStorage.getItem("bellu-theme");if(t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.body.classList.add("dark-theme")}catch(e){}</script>
+    <header class="site-header" id="top">
+      <nav class="nav-shell container" aria-label="Main navigation">
+        <a class="brand" href="/#top" aria-label="Bellu Code home">
+          <img class="brand-logo brand-logo-light" src="/src/images/logo-label-whtie-theme.svg" alt="" width="602" height="108" />
+          <img class="brand-logo brand-logo-dark" src="/src/images/logo-label-black-theme.svg" alt="" width="602" height="108" />
+        </a>
+        <div class="nav-links" id="primary-links">
+          <details class="nav-dropdown">
+            <summary>Product</summary>
+            <div class="nav-dropdown-menu">
+              <a href="/#about">Bellu Code</a>
+              <a href="/security-intelligence-graph.html">Security Intelligence Graph</a>
+            </div>
+          </details>
+          <a href="/#about">About</a><a href="/#vision">Company</a><a href="/changelog.html">Changelog</a><a href="/blog.html" aria-current="page">Blog</a><a href="/pricing.html">Pricing</a><a href="/contribute.html">Contribute</a><a href="https://belluai.com" target="_blank" rel="noopener noreferrer">Research</a>
+        </div>
+        <div class="nav-actions">
+          <a class="nav-icon" href="https://github.com/dhana0123/bellu-code" target="_blank" rel="noopener noreferrer" aria-label="Bellu Code on GitHub" title="GitHub"><svg class="ic ic-gh" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg></a>
+          <button class="nav-icon theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false"><svg class="ic ic-moon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg><svg class="ic ic-sun" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg></button>
+          <a class="button button-soft button-small" href="https://intel.belluai.com" target="_blank" rel="noopener noreferrer">Sign in</a>
+          <a class="button button-dark button-small nav-download" href="/#download" aria-label="Download Bellu Code"><svg class="ic ic-download" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg><span class="nav-download-label">Download</span></a>
+        </div>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links" aria-label="Open menu">
+          <span></span><span></span>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <article class="container post">
+        <a class="post-back" href="/blog.html">← All posts</a>
+        <p class="tag">Engineering</p>
+        <h1>Why We Built the First Security-First Coding Agent (Without Sacrificing Cursor-Level Speed)</h1>
+        <p class="post-meta">Santhosh Naik B <span aria-hidden="true">·</span> <time datetime="2026-12-26">Dec 26, 2026</time></p>
+        <div class="post-body">
+          <p class="post-lead">A coding agent that writes code ten times faster also writes vulnerabilities ten times faster, unless security is part of how the code gets written. Bellu Code is an open-source coding agent built around that idea.</p>
+          <h2>The vibe coding security problem</h2>
+          <p>Agents such as Cursor, Codex, and OpenCode let one developer change more code in an afternoon than a reviewer can read in a week. The speed is real. So is the side effect: the same loop that adds a feature can add a vulnerable dependency, paste a live key into a config file, or drop an authorization check on a new route. Nobody decided to ship any of that. It arrived inside a large diff that passed its tests.</p>
+          <p>Tests check that code does what it should. They rarely check what it should not allow. An agent optimizing for passing tests has no reason to notice the difference.</p>
+          <h2>Why bolting security on afterwards fails</h2>
+          <p>The usual answer is to add a scanner: a CI job, a post-commit hook, or a plugin the agent can call. These help, and we use scanners ourselves. As the only layer, they fall short for three reasons.</p>
+          <ol>
+            <li><strong>They run after the code exists.</strong> The agent has already built on top of the insecure change, so fixing it later means rework and often a second round of generation.</li>
+            <li><strong>They see one file or one finding at a time.</strong> Whether a vulnerable function matters depends on who calls it, what is exposed to the internet, and which identity runs it. A scanner without that context reports everything, and engineers learn to ignore the output.</li>
+            <li><strong>They are separate tools.</strong> Each has its own output format and its own duplicates. We wrote about this in <a href="/bellu-scan-unified-security-scanner">why bellu-scan unifies security checks</a>.</li>
+          </ol>
+          <h2>What security-first means in Bellu Code</h2>
+          <p>Security-first, for us, means the agent has security tools and security knowledge inside its own loop, before and while it writes code. Three pieces make that work.</p>
+          <h3>bellu-scan, called by the agent</h3>
+          <p><code>bellu-scan</code> is one Rust binary that checks secrets, dependencies, known vulnerabilities, infrastructure as code, source-to-sink code flows, cryptography, AI and MCP configuration, and licenses in one walk, and returns one report. The agent runs it on the files it just changed and reads findings that have stable ids, so it can tell a fixed finding from a new one.</p>
+          <h3>The Bellu Security Knowledge Graph</h3>
+          <p>Advisories from sources such as NVD, OSV, GitHub Security Advisories, and CISA's Known Exploited Vulnerabilities catalogue are connected to packages, weaknesses, and aliases. The agent can ask whether a dependency it is about to add has a known exploited vulnerability, and what the fixed version is, instead of relying on what the model remembers from training. See <a href="/security-intelligence-graph">the Security Intelligence Graph</a>.</p>
+          <h3>Read-only access to your environment</h3>
+          <p>Context from connected cloud accounts is useful for judging risk, and it is also a risk. Our connectors are designed to read configuration and relationships only. The product does not modify the infrastructure it reads.</p>
+          <h2>Why this is harder than adding a plugin</h2>
+          <p>We are not claiming this is easy, and the difficulty is the reason we take it seriously.</p>
+          <ul>
+            <li><strong>Speed and security pull against each other.</strong> A check that takes a minute after every edit makes the agent unusable. That is why scans are limited to the changed files and results are cached by file digest, engine version, and rule-pack version.</li>
+            <li><strong>False positives cost more than missed findings in daily use.</strong> An agent that stops on every noisy alert trains its user to turn the checks off. We score every engine on labelled fixtures for both recall and precision, and a drop below the recorded threshold fails the build.</li>
+            <li><strong>Findings have to be actionable by a model.</strong> A line number is not enough. Code findings carry a trace of source, propagation, and sink so the agent can fix the cause.</li>
+            <li><strong>Security data is messy.</strong> Advisory sources disagree on names, versions, and severity. Connecting them correctly is a data engineering problem before it is an AI problem.</li>
+            <li><strong>The agent must be trusted with secrets that it never stores.</strong> Reports hold redacted values and hashes, never the raw secret.</li>
+          </ul>
+          <h2>Benchmarks: what we can show today</h2>
+          <p>The benchmark suite lives in the repository under <code>bellu-scan/bench</code>. It uses hand-written fixtures with labelled true positives and runs reference tools as separate processes. These are the results from the last full run, scored on those fixtures:</p>
+          <div class="post-table-wrap">
+            <table>
+              <thead><tr><th>Check</th><th>bellu-scan recall / precision</th><th>Reference tool</th><th>Reference recall / precision</th></tr></thead>
+              <tbody>
+                <tr><td>Secrets</td><td>100% / 100%</td><td>gitleaks</td><td>100% / 100%</td></tr>
+                <tr><td>SBOM</td><td>100% / 100%</td><td>syft</td><td>100% / 77.8%</td></tr>
+                <tr><td>Known vulnerabilities</td><td>100% / 100%</td><td>osv-scanner</td><td>100% / 100%</td></tr>
+                <tr><td>Infrastructure as code</td><td>100% / 100%</td><td>trivy config</td><td>78.6% / 90.9%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Read these numbers with their limits. The fixtures are our own, so they show that the engines behave as designed and not how they rank on your code base. On real projects, the package list agrees with syft on 76.6% of name and version pairs across 11 repositories, and the gaps differ by project (from 41.7% to 98.9%). We publish the gaps because they are the work list. The semgrep comparison for code and crypto checks has not run yet, because semgrep was not available in that environment.</p>
+          <p>We have <strong>not</strong> yet published a head-to-head against Cursor, Codex, or OpenCode for wall-clock latency, real CVEs caught, and false-positive rate. We will not put numbers in a table until the run is reproducible by anyone with one command. When it is, it will be linked here.</p>
+          <h2>From a laptop to production</h2>
+          <ul>
+            <li><strong>Bellu Code</strong> is free and open source. You run the CLI or desktop app on your own machine.</li>
+            <li><strong>Inference</strong> adds managed model access.</li>
+            <li><strong>Intel</strong> adds cloud security intelligence, so findings can be judged against what is actually exposed in production.</li>
+            <li><strong>Enterprise</strong> adds private deployment.</li>
+          </ul>
+          <p>Prices are still to be announced on the <a href="/pricing">pricing page</a>.</p>
+          <h2>Where we think this goes</h2>
+          <p>Every agent will eventually be expected to check its own work for security. We think the agents that do it well will be the ones that were designed around security data and fast scanning from the start, and not the ones that added a plugin at the end. We are building Bellu Code to be that, in the open, with the benchmarks and the gaps visible.</p>
+          <hr />
+          <p class="post-sign"><strong>Santhosh Naik B</strong><br />Building self-defending systems for the AI era.</p>
+          <p><a href="https://code.belluai.com" target="_blank" rel="noopener noreferrer">Explore Bellu Code</a> · <a href="https://github.com/dhana0123/bellu-code" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+        </div>
+      </article>
+
+      <section class="container blog-cta" data-reveal>
+        <h2>Secure your code with Bellu Code today.</h2>
+        <a class="button button-dark button-arrow" href="/#download">Get started <span aria-hidden="true">→</span></a>
+      </section>
+    </main>
+
+    <footer class="footer" id="footer">
+      <div class="footer-main container">
+        <div class="footer-brand"><a class="footer-logo-link" href="/#top" aria-label="Bellu Code home"><img class="footer-logo" src="/src/images/only-logo-square.svg" alt="" width="40" height="40" /></a></div>
+        <div class="footer-column"><b>Product</b><a href="/#about">About</a><a href="/security-intelligence-graph.html">Security graph</a><a href="/changelog.html">Changelog</a><a href="/blog.html">Blogs</a><a href="/pricing.html">Pricing</a><a href="/contribute.html">Contribute</a></div>
+        <div class="footer-column"><b>Projects</b><a href="/#about">Bellu Code</a><a href="/security-intelligence-graph.html">Security Knowledge Graph</a></div>
+        <div class="footer-column"><b>Company</b><a href="https://belluai.com" target="_blank" rel="noopener noreferrer">Bellu AI</a><a href="/#vision">Vision</a><a href="https://belluai.com/terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</a><a href="https://belluai.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a><a href="https://belluai.com/dpa" target="_blank" rel="noopener noreferrer">Data Processing Agreement</a></div>
+        <div class="footer-column"><b>Open source</b><a href="https://github.com/dhana0123/bellu-code" target="_blank" rel="noopener noreferrer"><svg class="ic ic-gh" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a><a href="https://github.com/dhana0123/bellu-code/issues" target="_blank" rel="noopener noreferrer">Report a bug</a><a href="https://github.com/dhana0123/bellu-code/pulls" target="_blank" rel="noopener noreferrer">Open a PR</a></div>
+      </div>
+      <div class="footer-bottom container"><span>© <span id="year"></span> Bellu Code</span><div class="footer-controls"><label class="sr-only" for="language">Language</label><select id="language" aria-label="Language"><option>EN</option><option>ES</option><option>FR</option></select></div></div>
+      <div class="footer-wordmark container" aria-hidden="true"><img src="/src/images/logo-label-black-theme.svg" alt="" width="602" height="108" loading="lazy" /></div>
+    </footer>
+        <script type="module" src="/src/changelog.js"></script>
+  </body>
+</html>
