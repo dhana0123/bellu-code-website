@@ -3,8 +3,53 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "bellucode-landing-site.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "bellucode-landing-site.vercel.app"
+        }
+      ],
       "destination": "https://code.belluai.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "https://www.belluai.com/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog.html",
+      "destination": "https://www.belluai.com/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/security-first-coding-agent",
+      "destination": "https://www.belluai.com/blog/security-first-coding-agent",
+      "permanent": true
+    },
+    {
+      "source": "/blog/security-first-coding-agent.html",
+      "destination": "https://www.belluai.com/blog/security-first-coding-agent",
+      "permanent": true
+    },
+    {
+      "source": "/why-bellu-code-is-different",
+      "destination": "https://www.belluai.com/blog/why-bellu-code-is-different",
+      "permanent": true
+    },
+    {
+      "source": "/why-bellu-code-is-different.html",
+      "destination": "https://www.belluai.com/blog/why-bellu-code-is-different",
+      "permanent": true
+    },
+    {
+      "source": "/bellu-scan-unified-security-scanner",
+      "destination": "https://www.belluai.com/blog/bellu-scan-unified-security-scanner",
+      "permanent": true
+    },
+    {
+      "source": "/bellu-scan-unified-security-scanner.html",
+      "destination": "https://www.belluai.com/blog/bellu-scan-unified-security-scanner",
       "permanent": true
     }
   ],
@@ -12,14 +57,28 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
       ]
     },
     {
       "source": "/og-image.png",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
     }
   ]
 }
