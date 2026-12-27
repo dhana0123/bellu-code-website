@@ -1275,5 +1275,4 @@ body.dark-theme .bellu-quote-logo img { filter: invert(1) brightness(0.78); }
 .brand-type li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .brand-type small { display: block; color: var(--muted); font-size: 13px; }
 .brand-type-geist { font: 500 40px/1 "Geist", "Inter Tight", sans-serif; letter-spacing: -0.025em; }
-.brand-type-pixel { font: 700 40px/1 "Silkscreen", monospace; letter-spacing: 0.025em; }
 @media (max-width: 720px) { .brand-swatches { grid-template-columns: 1fr; } }
