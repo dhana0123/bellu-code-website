@@ -1254,3 +1254,26 @@ body.dark-theme .bellu-quote-logo img { filter: invert(1) brightness(0.78); }
   .security-explorer .security-screen-frame { height: auto; aspect-ratio: 4 / 3; margin: 0; }
   .security-explorer .security-screen-frame { --peek: 16px; }
 }
+
+/* Brand page: logo downloads, swatches, type specimens */
+.brand-grid { margin-top: 8px; }
+.brand-card { display: flex; flex-direction: column; }
+.brand-preview { display: grid; place-items: center; min-height: 140px; margin-bottom: 20px; border: 1px solid var(--line); }
+.brand-preview img { height: 40px; width: auto; max-width: 90%; }
+.brand-preview img[width="72"] { height: 72px; }
+.brand-preview-light { background: #fff; }
+.brand-preview-dark { background: #0a0a0a; }
+.brand-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 16px; }
+.brand-links a { padding: 6px 12px; border: 1px solid var(--line); font: 500 12px/1.4 var(--mono); }
+.brand-links a:hover { background: var(--ink); color: var(--paper); }
+.brand-swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.brand-swatch { display: grid; gap: 4px; }
+.brand-swatch span { display: block; height: 96px; margin-bottom: 8px; }
+.brand-swatch code { font: 12.5px var(--mono); color: var(--muted); }
+.brand-swatch small { color: var(--muted); font-size: 13px; }
+.brand-type { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.brand-type li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.brand-type small { display: block; color: var(--muted); font-size: 13px; }
+.brand-type-geist { font: 500 40px/1 "Geist", "Inter Tight", sans-serif; letter-spacing: -0.025em; }
+.brand-type-pixel { font: 700 40px/1 "Silkscreen", monospace; letter-spacing: 0.025em; }
+@media (max-width: 720px) { .brand-swatches { grid-template-columns: 1fr; } }

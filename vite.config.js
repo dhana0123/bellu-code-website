@@ -11,6 +11,7 @@ export default defineConfig({
         main: resolve(fileURLToPath(new URL(".", import.meta.url)), "index.html"),
         changelog: resolve(fileURLToPath(new URL(".", import.meta.url)), "changelog.html"),
         contribute: resolve(fileURLToPath(new URL(".", import.meta.url)), "contribute.html"),
+        brand: resolve(fileURLToPath(new URL(".", import.meta.url)), "brand.html"),
         pricing: resolve(fileURLToPath(new URL(".", import.meta.url)), "pricing.html"),
         securityIntelligenceGraph: resolve(fileURLToPath(new URL(".", import.meta.url)), "security-intelligence-graph.html"),
       },
