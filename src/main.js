@@ -1225,6 +1225,10 @@ if (counters.length && "IntersectionObserver" in window && !reduceMotion) {
   const commands = [
     { label: "curl", cmd: `curl -fsSL ${site}/install | bash`, hint: "macOS, Linux" },
     { label: "pwsh", cmd: `irm ${site}/install.ps1 | iex`, hint: "Windows" },
+    { label: "npm", cmd: "npm install -g @belluai/cli", hint: "Node.js 18 or later" },
+    { label: "bun", cmd: "bun install -g --trust @belluai/cli", hint: "Bun" },
+    { label: "brew", cmd: "brew install dhana0123/tap/bellu", hint: "macOS, Linux" },
+    { label: "paru", cmd: "paru -S bellu-code-bin", hint: "Arch Linux" },
   ];
   const menus = [];
   $$("[data-install]").forEach((button, index) => {
