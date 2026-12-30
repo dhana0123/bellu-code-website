@@ -1287,3 +1287,37 @@ body.dark-theme .bellu-quote-logo img { filter: invert(1) brightness(0.78); }
 .brand-type small { display: block; color: var(--muted); font-size: 13px; }
 .brand-type-geist { font: 500 40px/1 "Geist", "Inter Tight", sans-serif; letter-spacing: -0.025em; }
 @media (max-width: 720px) { .brand-swatches { grid-template-columns: 1fr; } }
+
+/* Bellu Intel: tier cards, comparison table and notes (src/intel-plans.js) */
+.intel-section { padding-bottom: 72px; }
+.intel-hero { max-width: 760px; }
+.intel-hero h1 { max-width: 16ch; margin-top: 14px; font-size: clamp(36px, 4.6vw, 68px); }
+.intel-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.intel-plan { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; background: var(--soft); color: var(--ink); border-top: 4px solid transparent; }
+.intel-plan.is-featured { background: var(--mint); color: #0a0a0a; border-top-color: var(--green); }
+.intel-plan h3 { font-size: 22px; letter-spacing: -0.03em; }
+.intel-blurb { margin-top: 10px; color: var(--muted); font-size: 14px; }
+.intel-plan.is-featured .intel-blurb { color: #0a0a0a; }
+.intel-price { display: flex; align-items: baseline; gap: 6px; margin-top: 24px; }
+.intel-price span { font: 500 clamp(36px, 4vw, 52px)/1 var(--display); letter-spacing: -0.04em; }
+.intel-price em { font: 500 12px var(--mono); font-style: normal; color: var(--muted); }
+.intel-plan.is-featured .intel-price em { color: #0a0a0a; }
+.intel-feats { align-self: stretch; margin: 24px 0 28px; padding: 16px 0 0; list-style: none; border-top: 1px solid var(--line); font-size: 14px; }
+.intel-feats li { padding-block: 4px; }
+.intel-plan .button { margin-top: auto; }
+.intel-plan .button-soft { background: var(--paper); color: var(--ink); }
+body.dark-theme .intel-plan.is-featured { background: #1f3a29; color: var(--ink); }
+body.dark-theme .intel-plan.is-featured .intel-blurb, body.dark-theme .intel-plan.is-featured .intel-price em { color: var(--ink); }
+.intel-table-wrap { margin-top: 40px; overflow-x: auto; }
+.intel-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px; }
+.intel-table th, .intel-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+.intel-table thead th { font: 500 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; border-top: 1px solid var(--line); background: var(--soft); }
+.intel-table tbody th { font-weight: 500; }
+.intel-table td { font-family: var(--mono); }
+.intel-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 40px; }
+.intel-notes > div { padding: 24px; background: var(--soft); }
+.intel-notes h3 { font-size: 19px; letter-spacing: -0.02em; }
+.intel-notes p { margin-top: 10px; color: var(--muted); font-size: 14px; }
+.intel-more { margin-top: 32px; }
+@media (max-width: 1024px) { .intel-plans { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .intel-notes { grid-template-columns: 1fr; } }

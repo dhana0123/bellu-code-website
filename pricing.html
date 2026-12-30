@@ -42,6 +42,7 @@
             <div class="nav-dropdown-menu">
               <a href="/#about">Bellu Code</a>
               <a href="/security-intelligence-graph.html">Security Intelligence Graph</a>
+              <a href="/bellu-intel.html">Bellu Intel</a>
             </div>
           </details>
           <a href="/#about">About</a><a href="/#vision">Company</a><a href="/changelog.html">Changelog</a><a href="https://www.belluai.com/blog">Blog</a><a href="/pricing.html" aria-current="page">Pricing</a><a href="/contribute.html">Contribute</a><a href="https://belluai.com" target="_blank" rel="noopener noreferrer">Research</a>
@@ -62,11 +63,26 @@
       <section class="blog-hero container" data-reveal>
         <p class="tag">Pricing</p>
         <h1>Start free. Add security intelligence as you grow.</h1>
-        <p class="price-intro">Bellu Code is free and open source. Inference, Intel and Enterprise add model access, cloud security intelligence and private deployment. Prices are coming soon.</p>
+        <p class="price-intro">Bellu Code is free and open source. Inference, Intel and Enterprise add model access, cloud security intelligence and private deployment. Bellu Intel plans are listed below.</p>
       </section>
 
       <section class="container price-section" aria-label="Bellu products and pricing">
         <div class="price-grid" id="price-grid"></div>
+      </section>
+
+      <section class="container intel-section" id="intel" aria-labelledby="intel-title">
+        <header class="block-head" data-reveal>
+          <p class="tag">Bellu Intel</p>
+          <h2 id="intel-title">Bellu Intel plans</h2>
+        </header>
+        <p class="sig-intro" data-reveal>Vulnerability intelligence from the Bellu Security Knowledge Graph, in a web console and over an API. Pick the monthly volume you need.</p>
+        <div class="intel-plans" id="intel-plans"></div>
+        <div class="intel-table-wrap" id="intel-table" data-reveal></div>
+        <div class="intel-notes" data-reveal>
+          <div><h3>How credits are counted</h3><p>Each forwarded request costs 1 credit. An advisories batch costs 1 credit per query, with a minimum of 1. Credits reset each calendar month (UTC) and do not roll over.</p></div>
+          <div><h3>Changing plans</h3><p>Upgrades apply immediately with a prorated charge. Downgrades and cancellations apply at the end of the billing period.</p></div>
+        </div>
+        <p class="intel-more" data-reveal><a class="text-link" href="/bellu-intel.html">About Bellu Intel →</a></p>
       </section>
 
       <section class="container blog-cta" data-reveal>
@@ -78,8 +94,8 @@
     <footer class="footer" id="footer">
       <div class="footer-main container">
         <div class="footer-brand"><a class="footer-logo-link" href="/#top" aria-label="Bellu Code home"><img class="footer-logo" src="/src/images/only-logo-square.svg" alt="" width="40" height="40" /></a></div>
-        <div class="footer-column"><b>Product</b><a href="/#about">About</a><a href="/security-intelligence-graph.html">Security graph</a><a href="/changelog.html">Changelog</a><a href="https://www.belluai.com/blog">Blogs</a><a href="/pricing.html">Pricing</a><a href="/contribute.html">Contribute</a></div>
-        <div class="footer-column"><b>Projects</b><a href="/#about">Bellu Code</a><a href="/security-intelligence-graph.html">Security Knowledge Graph</a></div>
+        <div class="footer-column"><b>Product</b><a href="/#about">About</a><a href="/security-intelligence-graph.html">Security graph</a><a href="/bellu-intel.html">Bellu Intel</a><a href="/changelog.html">Changelog</a><a href="https://www.belluai.com/blog">Blogs</a><a href="/pricing.html">Pricing</a><a href="/contribute.html">Contribute</a></div>
+        <div class="footer-column"><b>Projects</b><a href="/#about">Bellu Code</a><a href="/security-intelligence-graph.html">Security Knowledge Graph</a><a href="/bellu-intel.html">Bellu Intel</a></div>
         <div class="footer-column"><b>Company</b><a href="https://belluai.com" target="_blank" rel="noopener noreferrer">Bellu AI</a><a href="/#vision">Vision</a><a href="/brand.html">Brand</a><a href="https://belluai.com/terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</a><a href="https://belluai.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a><a href="https://belluai.com/dpa" target="_blank" rel="noopener noreferrer">Data Processing Agreement</a></div>
         <div class="footer-column"><b>Open source</b><a href="https://github.com/dhana0123/bellu-code" target="_blank" rel="noopener noreferrer"><svg class="ic ic-gh" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a><a href="https://github.com/dhana0123/bellu-code/issues" target="_blank" rel="noopener noreferrer">Report a bug</a><a href="https://github.com/dhana0123/bellu-code/pulls" target="_blank" rel="noopener noreferrer">Open a PR</a></div>
       </div>
