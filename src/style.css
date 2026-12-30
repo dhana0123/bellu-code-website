@@ -748,7 +748,8 @@ button.download-cta { border: 0; cursor: pointer; font: inherit; text-align: lef
 .install-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px; }
 .install-row + .install-row { border-top: 1px solid var(--line); }
 .install-tag { color: var(--muted); font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; }
-.install-row code { overflow-x: auto; white-space: nowrap; font: 500 13px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.install-row code { overflow-x: auto; white-space: nowrap; scrollbar-width: none; -ms-overflow-style: none; font: 500 13px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.install-row code::-webkit-scrollbar { display: none; }
 .install-copy { padding: 2px 6px; border: 0; background: none; color: var(--muted); font: 12px var(--sans); cursor: pointer; }
 .install-copy:hover, .install-copy:focus-visible { color: var(--ink); background: var(--soft); outline: none; }
 @keyframes dl-menu-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
