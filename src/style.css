@@ -741,6 +741,16 @@ body.dark-theme .sources-cards article:hover .sources-card-tag { background: #ff
 .dl-menu a:hover, .dl-menu a:focus-visible { background: var(--soft); outline: none; }
 .dl-menu a:hover .dl-os-icon, .dl-menu a:focus-visible .dl-os-icon { opacity: 1; }
 .dl-menu-all { margin-top: 6px; border-top: 1px solid var(--line); }
+/* Install CLI menu: command rows with a Copy button (built in main.js). */
+.download-cards.is-pair { grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; }
+@media (max-width: 720px) { .download-cards.is-pair { grid-template-columns: minmax(0, 420px); } }
+button.download-cta { border: 0; cursor: pointer; font: inherit; text-align: left; }
+.install-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px; }
+.install-row + .install-row { border-top: 1px solid var(--line); }
+.install-tag { color: var(--muted); font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.install-row code { overflow-x: auto; white-space: nowrap; font: 500 13px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.install-copy { padding: 2px 6px; border: 0; background: none; color: var(--muted); font: 12px var(--sans); cursor: pointer; }
+.install-copy:hover, .install-copy:focus-visible { color: var(--ink); background: var(--soft); outline: none; }
 @keyframes dl-menu-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dl-menu { animation: none; } }
 /* Dark theme: dark card and light text; the button turns light. The card art keeps its pastel scene. */

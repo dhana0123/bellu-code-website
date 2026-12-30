@@ -1217,6 +1217,90 @@ if (counters.length && "IntersectionObserver" in window && !reduceMotion) {
   }
 }
 
+// Install CLI buttons: a menu of install commands, each with a Copy button. The scripts are served
+// from this site (public/install, public/install.ps1) and read the CLI archives from the latest
+// GitHub release; they install nothing unless the archive matches SHA256SUMS.
+{
+  const site = "https://code.belluai.com";
+  const commands = [
+    { label: "curl", cmd: `curl -fsSL ${site}/install | bash`, hint: "macOS, Linux" },
+    { label: "pwsh", cmd: `irm ${site}/install.ps1 | iex`, hint: "Windows" },
+  ];
+  const menus = [];
+  $$("[data-install]").forEach((button, index) => {
+    button.setAttribute("aria-haspopup", "menu");
+    button.setAttribute("aria-expanded", "false");
+    const menu = document.createElement("div");
+    menu.className = "dl-menu install-menu";
+    menu.id = `install-menu-${index}`;
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", "Install the CLI");
+    menu.hidden = true;
+    button.setAttribute("aria-controls", menu.id);
+    commands.forEach(({ label, cmd, hint }) => {
+      const row = document.createElement("div");
+      row.className = "install-row";
+      row.title = hint;
+      const tag = document.createElement("span");
+      tag.className = "install-tag";
+      tag.textContent = label;
+      const code = document.createElement("code");
+      code.textContent = cmd;
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "install-copy";
+      copy.setAttribute("role", "menuitem");
+      copy.setAttribute("aria-label", `Copy: ${cmd}`);
+      copy.textContent = "Copy";
+      copy.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        try {
+          await navigator.clipboard.writeText(cmd);
+          copy.textContent = "Copied";
+        } catch {
+          copy.textContent = "Select";
+          getSelection()?.selectAllChildren(code);
+        }
+        setTimeout(() => { copy.textContent = "Copy"; }, 1600);
+      });
+      row.append(tag, code, copy);
+      menu.append(row);
+    });
+    document.body.append(menu);
+    const place = () => {
+      const r = button.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const width = Math.min(Math.max(r.width, 460), vw - 16);
+      menu.style.width = `${width}px`;
+      menu.style.left = `${Math.max(8, Math.min(r.left, vw - width - 8))}px`;
+      const h = menu.offsetHeight;
+      const below = r.bottom + 6;
+      const up = below + h > window.innerHeight - 8 && r.top - h - 6 >= 8;
+      menu.style.top = `${up ? r.top - h - 6 : below}px`;
+      menu.classList.toggle("is-up", up);
+    };
+    const close = (focus) => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      if (focus) button.focus({ preventScroll: true });
+    };
+    const open = () => {
+      menus.forEach((m) => m !== close && m(false));
+      menu.hidden = false;
+      place();
+      button.setAttribute("aria-expanded", "true");
+      menu.querySelector(".install-copy")?.focus({ preventScroll: true });
+    };
+    menus.push(close);
+    button.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); menu.hidden ? open() : close(false); });
+    menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(true); } });
+  });
+  const closeAll = () => menus.forEach((close) => close(false));
+  document.addEventListener("click", (e) => { if (!e.target.closest("[data-install], .install-menu")) closeAll(); });
+  window.addEventListener("scroll", closeAll, { passive: true });
+  window.addEventListener("resize", closeAll, { passive: true });
+}
 // Landing page blog: a horizontal carousel of the posts in posts.js. It scrolls with touch, the
 // trackpad or the arrow buttons, and snaps one card at a time.
 function renderHomeBlog(track) {
