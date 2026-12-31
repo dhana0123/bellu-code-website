@@ -551,8 +551,8 @@ body.dark-theme .explorer-app { background: #161616; }
 }
 
 /* Manifesto */
-.manifesto { padding-block: 128px 112px; }
-.manifesto p { max-width: 1180px; margin-left: auto; font-family: var(--display); font-size: clamp(26px, 3.1vw, 46px); line-height: 1.18; letter-spacing: -0.03em; text-indent: 22%; }
+.manifesto { padding-block: 160px 144px; }
+.manifesto p { max-width: 1400px; margin-left: auto; font-family: var(--display); font-size: clamp(32px, 4.6vw, 72px); line-height: 1.12; letter-spacing: -0.03em; text-indent: 22%; }
 
 /* About */
 .about-section { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); gap: 48px; align-items: start; }
