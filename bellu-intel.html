@@ -39,10 +39,28 @@
         <div class="nav-links" id="primary-links">
           <details class="nav-dropdown">
             <summary>Product</summary>
-            <div class="nav-dropdown-menu">
-              <a href="/#about">Bellu Code</a>
-              <a href="/security-intelligence-graph.html">Security Intelligence Graph</a>
-              <a href="/bellu-intel.html" aria-current="page">Bellu Intel</a>
+            <div class="nav-dropdown-menu nav-mega">
+              <div class="mega-col">
+                <p class="mega-label">Open source</p>
+                <a class="mega-item" href="/#about"><b>Bellu Code</b><span>Security-first AI coding agent.</span></a>
+                <a class="mega-item" href="/security-intelligence-graph.html"><b>Security Intelligence Graph</b><span>Open graph of CVEs, packages and attacks.</span></a>
+              </div>
+              <div class="mega-col">
+                <p class="mega-label">Cloud</p>
+                <a class="mega-item" href="/bellu-intel.html" aria-current="page"><b>Bellu Intel</b><span>Vulnerability intelligence console and API.</span></a>
+                <a class="mega-item" href="/pricing.html"><b>Bellu Inference</b><span>Model gateway for coding and security models.</span></a>
+                <p class="mega-label">Enterprise</p>
+                <a class="mega-item" href="mailto:b.santhosh@belluai.com"><b>Bellu Enterprise</b><span>Private deployment, custom models and SLAs.</span></a>
+              </div>
+              <div class="mega-col mega-feature">
+                <p class="mega-label">Featured</p>
+                <a class="mega-card" href="/bellu-intel.html">
+                  <span class="mega-art" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <b>Bellu Intel plans</b>
+                  <span>Free, Pro and Team, from $0 to $50 a month.</span>
+                </a>
+                <a class="mega-more" href="/pricing.html#intel">See pricing <span aria-hidden="true">▸</span></a>
+              </div>
             </div>
           </details>
           <a href="/#about">About</a><a href="/#vision">Company</a><a href="/changelog.html">Changelog</a><a href="https://www.belluai.com/blog">Blog</a><a href="/pricing.html">Pricing</a><a href="/contribute.html">Contribute</a><a href="https://belluai.com" target="_blank" rel="noopener noreferrer">Research</a>
@@ -60,16 +78,23 @@
     </header>
 
     <main>
-      <section class="container sig-hero" data-reveal>
-        <div class="intel-hero">
-          <p class="tag">Bellu Intel</p>
-          <h1>Vulnerability intelligence, ready to query.</h1>
-          <p class="sig-lede">Bellu Intel serves the Bellu Security Knowledge Graph: CVEs, weaknesses, exploits, affected products and ATT&amp;CK techniques, linked and searchable.</p>
-          <p class="sig-sub">Use the web console to explore, or call the API from your agents, CI and tools with a key.</p>
-          <ul class="sig-notes"><li>Web console</li><li>REST API</li><li>Free tier</li></ul>
-          <div class="sig-actions">
-            <a class="button button-dark button-arrow" href="https://intel.belluai.com" target="_blank" rel="noopener noreferrer">Open Bellu Intel <span aria-hidden="true">↗</span></a>
-            <a class="button button-outline button-arrow" href="#plans">See plans <span aria-hidden="true">↓</span></a>
+      <section class="container ih-hero" aria-labelledby="ih-title">
+        <div class="ih-stage">
+          <svg id="ih-art" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="An isometric cube showing a Bellu Intel query terminal and a grid of linked graph cells">
+          </svg>
+          <ul class="ih-tabs" id="ih-tabs" aria-label="Bellu Intel features"></ul>
+        </div>
+        <div class="ih-copy">
+          <div>
+            <p class="tag">Bellu Intel</p>
+            <h1 id="ih-title">Vulnerability intelligence, ready to query.</h1>
+          </div>
+          <div class="ih-side">
+            <p>Bellu Intel serves the Bellu Security Knowledge Graph: CVEs, weaknesses, exploits, affected products and ATT&amp;CK techniques, linked and searchable in a web console and over an API.</p>
+            <div class="sig-actions">
+              <a class="button button-dark button-arrow" href="https://intel.belluai.com" target="_blank" rel="noopener noreferrer">Open Bellu Intel <span aria-hidden="true">↗</span></a>
+              <a class="button button-outline button-arrow" href="#plans">See plans <span aria-hidden="true">↓</span></a>
+            </div>
           </div>
         </div>
       </section>

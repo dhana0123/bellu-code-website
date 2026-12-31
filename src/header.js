@@ -46,3 +46,8 @@ if (header) {
   // Tabbing into the header brings it back.
   header.addEventListener("focusin", () => header.classList.remove("is-hidden"));
 }
+
+// Product mega menu: close on outside click or Escape.
+const dropdowns = [...document.querySelectorAll(".nav-dropdown")];
+document.addEventListener("click", (e) => dropdowns.forEach((d) => { if (!d.contains(e.target)) d.removeAttribute("open"); }));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") dropdowns.forEach((d) => d.removeAttribute("open")); });

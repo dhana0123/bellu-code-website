@@ -1321,3 +1321,86 @@ body.dark-theme .intel-plan.is-featured .intel-blurb, body.dark-theme .intel-pla
 .intel-more { margin-top: 32px; }
 @media (max-width: 1024px) { .intel-plans { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .intel-notes { grid-template-columns: 1fr; } }
+
+/* Product mega menu: label bars, hairline-separated items and a featured card */
+@media (min-width: 1025px) {
+  .nav-dropdown:has(.nav-mega) { position: static; }
+  .nav-dropdown-menu.nav-mega { left: 50%; right: auto; width: min(860px, calc(100vw - 48px)); transform: translateX(-50%); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 12px; }
+}
+.mega-col { display: flex; flex-direction: column; min-width: 0; }
+.mega-label { margin: 0 0 4px; padding: 6px 10px; background: var(--soft); font: 500 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.mega-col .mega-label:not(:first-child) { margin-top: 12px; }
+.nav-dropdown-menu a.mega-item { display: grid; gap: 2px; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+.mega-item b { font-size: 14px; font-weight: 500; }
+.mega-item span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.nav-dropdown-menu a.mega-item[aria-current="page"] { background: var(--soft); }
+.nav-dropdown-menu a.mega-card { display: grid; gap: 4px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
+.nav-dropdown-menu a.mega-card:hover { background: transparent; }
+.mega-card b { margin-top: 8px; font-size: 14px; font-weight: 500; }
+.mega-card > span:not(.mega-art) { color: var(--muted); font-size: 12px; }
+.mega-art { display: flex; align-items: flex-end; gap: 6px; height: 112px; padding: 12px; background: var(--mint); background-image: radial-gradient(rgb(10 10 10 / 18%) 1px, transparent 1px); background-size: 8px 8px; }
+.mega-art i { flex: 1; background: #0a0a0a; }
+.mega-art i:nth-child(1) { height: 30%; }
+.mega-art i:nth-child(2) { height: 55%; background: var(--green); }
+.mega-art i:nth-child(3) { height: 85%; }
+.nav-dropdown-menu a.mega-more { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 10px; background: var(--soft); font-size: 13px; font-weight: 500; }
+.nav-dropdown-menu a.mega-more:hover { background: var(--mint); }
+body.dark-theme .mega-art { background-color: #1f3a29; background-image: radial-gradient(rgb(255 255 255 / 18%) 1px, transparent 1px); }
+body.dark-theme .mega-art i { background: #f4f4f2; }
+body.dark-theme .mega-art i:nth-child(2) { background: var(--green); }
+@media (max-width: 1024px) {
+  .nav-dropdown-menu.nav-mega { display: block; padding: 0 0 8px 12px; }
+  .mega-feature { display: none; }
+  .mega-col .mega-label:not(:first-child) { margin-top: 8px; }
+}
+
+/* Bellu Intel hero: isometric stage, tabs and animated cube (src/intel-hero.js) */
+.ih-hero { padding-block: 16px 24px; --ih-grid: rgb(10 10 10 / 7%); --ih-stage: #f1f5f2; }
+body.dark-theme .ih-hero { --ih-grid: rgb(255 255 255 / 8%); --ih-stage: #141a16; }
+.ih-stage { position: relative; aspect-ratio: 1000 / 460; width: 100%; overflow: hidden; background: var(--ih-stage); }
+.ih-stage svg { display: block; width: 100%; height: 100%; }
+.ih-shadow { fill: #0a0a0a; opacity: 0.08; }
+.ih-line { stroke: #4ade80; stroke-opacity: 0.55; stroke-width: 1; stroke-dasharray: 5 9; animation: ihFlow 3.5s linear infinite; animation-delay: calc(var(--d) * -1); }
+.ih-line.is-orange { stroke: #ff9d4a; }
+.ih-line-out { stroke-opacity: 0.4; }
+.ih-dot { fill: #16a34a; }
+.ih-dot.is-orange { fill: #ff7448; }
+@keyframes ihFlow { to { stroke-dashoffset: -28; } }
+.ih-t-cmd, .ih-t-line, .ih-t-ok { font: 500 10.5px var(--mono); animation: ihType 0.3s steps(1, start) backwards; animation-delay: calc(var(--i) * 0.28s + 0.1s); }
+.ih-t-cmd { fill: #fcc58a; }
+.ih-t-line { fill: #7ee2a0; }
+.ih-t-ok { fill: #4ade80; }
+.ih-cursor { fill: #4ade80; animation: ihBlink 1s steps(1) infinite; }
+@keyframes ihType { from { opacity: 0; } }
+@keyframes ihBlink { 50% { opacity: 0; } }
+.ih-cell { animation: ihCell 3.2s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes ihCell { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.ih-hit { transform-box: fill-box; transform-origin: center; animation: ihHit 2.6s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes ihHit { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.92); } }
+.ih-ring { transform-box: fill-box; transform-origin: center; animation: ihRing 1.8s ease-out infinite; }
+@keyframes ihRing { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(6); opacity: 0; } }
+.ih-scan { fill: #4ade80; opacity: 0.28; animation: ihScan 3.6s linear infinite; }
+@keyframes ihScan { to { transform: translateY(290px); } }
+.ih-tabs { position: absolute; top: 0; right: 0; width: min(260px, 40%); margin: 0; padding: 4px 14px; list-style: none; background: var(--paper); }
+.ih-tabs button { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 9px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); font: 500 13px var(--sans); text-align: left; cursor: pointer; }
+.ih-tabs li:last-child button { border-bottom: 0; }
+.ih-tabs button i { width: 8px; height: 8px; background: var(--line); }
+.ih-tabs button[aria-pressed="true"] { color: var(--ink); }
+.ih-tabs button[aria-pressed="true"] i { background: #ff7448; box-shadow: 0 0 0 3px rgb(255 116 72 / 25%); }
+.ih-tabs button:hover { color: var(--ink); }
+.ih-copy { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px 56px; align-items: end; padding-top: 40px; }
+.ih-copy h1 { max-width: 14ch; margin-top: 14px; font-size: clamp(40px, 6vw, 88px); line-height: 0.98; }
+.ih-side p { color: var(--ink); font-size: 16px; }
+.ih-side .sig-actions { margin-top: 20px; }
+@media (max-width: 900px) {
+  .ih-copy { grid-template-columns: 1fr; }
+  .ih-stage { aspect-ratio: 4 / 3; }
+  .ih-tabs { width: 46%; padding: 2px 10px; }
+  .ih-tabs button { padding: 6px 0; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ih-line, .ih-cell, .ih-hit, .ih-ring, .ih-scan, .ih-cursor { animation: none; }
+  .ih-cell { opacity: 1; }
+  .ih-t-cmd, .ih-t-line, .ih-t-ok { opacity: 1; animation: none; }
+  .ih-scan { display: none; }
+}
