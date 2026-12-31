@@ -1499,3 +1499,14 @@ body.dark-theme .ih-hero { --ih-grid: rgb(255 255 255 / 8%); --ih-stage: #141a16
 }
 body.dark-theme .contact-section::before { background-image: radial-gradient(circle, rgb(244 244 242 / 34%) 0.8px, transparent 1.1px), linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); }
 @media (max-width: 900px) { .contact-section::before { width: 100%; } }
+
+/* Waitlist dialog */
+.waitlist { width: min(460px, calc(100vw - 32px)); padding: 0; border: 0; background: var(--paper); color: var(--ink); }
+.waitlist::backdrop { background: rgb(10 10 10 / 55%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.waitlist-form { position: relative; display: grid; gap: 18px; padding: 32px; }
+.waitlist-form h2 { font-size: clamp(24px, 4vw, 32px); line-height: 1.1; }
+.waitlist-lead { color: var(--muted); font-size: 15px; }
+.waitlist-close { position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; border: 0; background: transparent; font-size: 26px; line-height: 1; }
+.waitlist-close:hover { background: var(--soft); }
+.waitlist-submit { width: 100%; }
+.waitlist-submit:disabled { opacity: 0.6; cursor: default; }

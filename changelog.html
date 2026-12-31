@@ -94,6 +94,56 @@
       <div class="halftone" aria-hidden="true"></div>
 
       <section class="container release-list" aria-label="Changes">
+        <article class="release" id="tui-windows" data-kind="improved" data-reveal>
+          <div class="release-meta"><time datetime="2026-12-31">Dec 31, 2026</time></div>
+          <div class="release-body">
+            <span class="update-tag">Improved</span>
+            <h2>The terminal UI runs in the Windows console</h2>
+            <ul class="release-points">
+              <li>The screen is sized to the visible console window, not its buffer, and follows window resizes.</li>
+              <li>The last console column stays empty, so rows are no longer drawn at the left edge.</li>
+              <li>Cursor moves no longer use hard tabs or backspaces, and 24-bit color is used when TERM is not set.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release" id="tui-sessions" data-kind="new" data-reveal>
+          <div class="release-meta"><time datetime="2026-12-30">Dec 29–30, 2026</time></div>
+          <div class="release-body">
+            <span class="update-tag">New</span>
+            <h2>Terminal UI: sessions, tabs and the sidebar</h2>
+            <ul class="release-points">
+              <li>Session tabs and a sidebar like the web app. ctrl+s toggles the sidebar, alt+1 to alt+5 jump between its pages, and ctrl+up and ctrl+down move between sessions and projects.</li>
+              <li>Tool rows look like the web: closed cards, a $ header for shell commands and +/- counts for edits. Click a row to open or close it in place.</li>
+              <li>The Composer is a gray card. ctrl+a selects all, ctrl+c copies and ctrl+x cuts, and the key hints sit under it.</li>
+              <li>Errors show in one readable card instead of stacked toasts.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release" id="tui-findings-intel" data-kind="new" data-reveal>
+          <div class="release-meta"><time datetime="2026-12-29">Dec 29, 2026</time></div>
+          <div class="release-body">
+            <span class="update-tag">New</span>
+            <h2>Terminal UI: Findings, Scanners, BOM and Bellu Intel</h2>
+            <ul class="release-points">
+              <li>Findings list with a detail pane, and fix, ignore, close and complete actions.</li>
+              <li>Scanners page with an engine picker, run estimates and a details and log pane. The BOM list has a component details pane.</li>
+              <li>Connect to Bellu Intel from ctrl+p or the Home screen. The sign-in link opens in your browser or is copied, and copying works over SSH.</li>
+              <li>A Home screen with the Bellu Code wordmark and a Bellu Intel line at the bottom.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release" id="tui-launch" data-kind="new" data-reveal>
+          <div class="release-meta"><time datetime="2026-12-27">Dec 26–30, 2026</time></div>
+          <div class="release-body">
+            <span class="update-tag">New</span>
+            <h2>Bellu Code in your terminal</h2>
+            <ul class="release-points">
+              <li>Running bellu with no arguments opens the terminal UI. bellu tui does the same.</li>
+              <li>A command palette with groups and slash commands, a leader key with a which-key panel, and a help dialog.</li>
+              <li>An install banner.</li>
+            </ul>
+          </div>
+        </article>
         <article class="release" id="desktop-updates" data-kind="new" data-reveal>
           <div class="release-meta"><time datetime="2026-12-22">Dec 22, 2026</time></div>
           <div class="release-body">
