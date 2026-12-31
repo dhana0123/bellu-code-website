@@ -27,7 +27,17 @@ function floor() {
   for (let c = -700; c <= 1500; c += 70) {
     d += `M${c} 0l${H / ISO} ${H}M${c} 0l${-H / ISO} ${H}`;
   }
-  return `<path d="${d}" stroke="var(--ih-grid)" stroke-width="1" fill="none"/>`;
+  return `<path class="ih-floor" d="${d}" stroke="var(--ih-grid)" stroke-width="1" fill="none"/>`;
+}
+
+// One data line: a faint trace that draws itself in, plus a bright pulse that travels along it.
+// Incoming pulses run into the cube; outgoing pulses leave the right face as rays.
+function trace(d, orange, out, i, r) {
+  const delay = f(0.2 + r() * 1.6);
+  const dur = f(2.2 + r() * 2.4);
+  const cls = `${orange ? " is-orange" : ""}${out ? " is-out" : ""}`;
+  return `<path d="${d}" pathLength="100" class="ih-line${cls}" style="--dl:${delay}s" fill="none"/>` +
+    `<path d="${d}" pathLength="100" class="ih-pulse${cls}" style="--dl:${f(1.2 + r() * 3)}s;--dur:${dur}s" fill="none"/>`;
 }
 
 function flows() {
@@ -41,7 +51,7 @@ function flows() {
     const d = `M-10 ${f(y0)}C${f(120 + r() * 80)} ${f(y0 + (r() - 0.5) * 160)} ${f(200 + r() * 60)} ${f(y1 + (r() - 0.5) * 120)} ${f(x1)} ${f(y1)}`;
     left.push(d);
     const orange = i % 5 === 0;
-    paths += `<path d="${d}" class="ih-line${orange ? " is-orange" : ""}" style="--d:${f(r() * 4)}s" fill="none"/>`;
+    paths += trace(d, orange, false, i, r);
   }
   const right = [];
   for (let i = 0; i < 14; i += 1) {
@@ -50,7 +60,7 @@ function flows() {
     const x0 = CX + HW - 2;
     const d = `M${x0} ${f(y0)}C${f(720 + r() * 60)} ${f(y0 - 20)} ${f(840 + r() * 60)} ${f(y1)} ${W + 10} ${f(y1 - 20 + r() * 40)}`;
     right.push(d);
-    paths += `<path d="${d}" class="ih-line ih-line-out${i % 4 === 0 ? " is-orange" : ""}" style="--d:${f(r() * 4)}s" fill="none"/>`;
+    paths += trace(d, i % 4 === 0, true, i, r);
   }
   [...left, ...right].forEach((d, i) => {
     if (i % 2) return;
@@ -67,20 +77,21 @@ const beam = `<defs>
   <clipPath id="ih-term-clip"><rect x="0" y="0" width="${HW}" height="${DEPTH}"/></clipPath>
   <clipPath id="ih-grid-clip"><rect x="0" y="0" width="${HW}" height="${DEPTH}"/></clipPath>
 </defs>
-<polygon points="${pts([[CX + HW, CY], [CX + HW, CY + DEPTH], [W - 60, CY + 150], [W - 60, CY - 120]])}" fill="url(#ih-beam)"/>`;
+<polygon class="ih-beam" points="${pts([[CX + HW, CY], [CX + HW, CY + DEPTH], [W - 60, CY + 150], [W - 60, CY - 120]])}" fill="url(#ih-beam)"/>`;
 
 function cube() {
   const L = [CX - HW, CY], B = [CX, CY + HH], R = [CX + HW, CY], T = [CX, CY - HH];
   const left = pts([L, B, [B[0], B[1] + DEPTH], [L[0], L[1] + DEPTH]]);
   const right = pts([B, R, [R[0], R[1] + DEPTH], [B[0], B[1] + DEPTH]]);
   const top = pts([L, T, R, B]);
-  return `<polygon points="${left}" fill="#0a0a0a"/>
+  return `<g class="ih-float"><polygon points="${left}" fill="#0a0a0a"/>
   <polygon points="${right}" fill="#e6f6ea"/>
   <polygon points="${top}" fill="#ffb36b"/>
   <path d="M${f(T[0])} ${f(T[1] + 20)} L${f(R[0] - 28)} ${f(R[1])} L${f(B[0])} ${f(B[1] - 20)} L${f(L[0] + 28)} ${f(L[1])}Z" fill="none" stroke="#0a0a0a" stroke-opacity="0.18"/>
   <g id="ih-left" transform="matrix(1 ${f(ISO)} 0 1 ${L[0]} ${L[1]})" clip-path="url(#ih-term-clip)"></g>
   <g id="ih-right" transform="matrix(1 ${f(-ISO)} 0 1 ${B[0]} ${B[1]})" clip-path="url(#ih-grid-clip)"></g>
-  <polygon points="${top}" fill="none" stroke="#fff" stroke-opacity="0.55"/>`;
+  <polygon points="${top}" fill="none" stroke="#fff" stroke-opacity="0.55"/>
+  <polygon points="${left}" class="ih-impact"/></g>`;
 }
 
 function terminal(tab) {
