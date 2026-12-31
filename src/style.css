@@ -1357,14 +1357,14 @@ body.dark-theme .mega-art i:nth-child(2) { background: var(--green); }
 /* Bellu Intel hero: isometric stage, tabs and animated cube (src/intel-hero.js) */
 .ih-hero { padding-block: 16px 24px; --ih-grid: rgb(10 10 10 / 7%); --ih-stage: #f1f5f2; }
 body.dark-theme .ih-hero { --ih-grid: rgb(255 255 255 / 8%); --ih-stage: #141a16; }
-.ih-stage { position: relative; aspect-ratio: 1000 / 460; width: 100%; overflow: hidden; background: var(--ih-stage); }
+.ih-stage { position: relative; aspect-ratio: 1000 / 400; width: 100%; overflow: hidden; background: var(--ih-stage); }
 .ih-stage svg { display: block; width: 100%; height: 100%; }
 .ih-shadow { fill: #0a0a0a; opacity: 0.08; }
 .ih-line { stroke: #4ade80; stroke-opacity: 0.4; stroke-width: 1; stroke-dasharray: 100; stroke-dashoffset: 100; animation: ihDraw 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: var(--dl); }
-.ih-line.is-orange { stroke: #ff9d4a; }
+.ih-line.is-orange { stroke: #15803d; }
 .ih-line.is-out { stroke-opacity: 0.3; }
 .ih-pulse { stroke: #22c55e; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 9 91; stroke-dashoffset: 9; opacity: 0; animation: ihPulse var(--dur) cubic-bezier(0.4, 0, 0.6, 1) infinite; animation-delay: var(--dl); }
-.ih-pulse.is-orange { stroke: #ff7448; }
+.ih-pulse.is-orange { stroke: #15803d; }
 .ih-pulse.is-out { stroke-width: 2; stroke-dasharray: 6 94; stroke-dashoffset: 6; }
 @keyframes ihDraw { to { stroke-dashoffset: 0; } }
 @keyframes ihPulse { 0% { stroke-dashoffset: 9; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { stroke-dashoffset: -91; opacity: 0; } }
@@ -1377,10 +1377,10 @@ body.dark-theme .ih-hero { --ih-grid: rgb(255 255 255 / 8%); --ih-stage: #141a16
 .ih-beam { transform-box: fill-box; transform-origin: left center; animation: ihBeam 3.6s ease-in-out infinite; }
 @keyframes ihBeam { 0%, 100% { opacity: 0.7; transform: scaleX(0.94); } 50% { opacity: 1; transform: scaleX(1.04); } }
 .ih-dot { fill: #16a34a; }
-.ih-dot.is-orange { fill: #ff7448; }
+.ih-dot.is-orange { fill: #15803d; }
 @keyframes ihFlow { to { stroke-dashoffset: -28; } }
-.ih-t-cmd, .ih-t-line, .ih-t-ok { font: 500 10.5px var(--mono); animation: ihType 0.3s steps(1, start) backwards; animation-delay: calc(var(--i) * 0.28s + 0.1s); }
-.ih-t-cmd { fill: #fcc58a; }
+.ih-t-cmd, .ih-t-line, .ih-t-ok { font: 500 9.5px var(--mono); animation: ihType 0.3s steps(1, start) backwards; animation-delay: calc(var(--i) * 0.28s + 0.1s); }
+.ih-t-cmd { fill: #bbf7d0; }
 .ih-t-line { fill: #7ee2a0; }
 .ih-t-ok { fill: #4ade80; }
 .ih-cursor { fill: #4ade80; animation: ihBlink 1s steps(1) infinite; }
@@ -1393,13 +1393,13 @@ body.dark-theme .ih-hero { --ih-grid: rgb(255 255 255 / 8%); --ih-stage: #141a16
 .ih-ring { transform-box: fill-box; transform-origin: center; animation: ihRing 1.8s ease-out infinite; }
 @keyframes ihRing { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(6); opacity: 0; } }
 .ih-scan { fill: #4ade80; opacity: 0.28; animation: ihScan 3.6s linear infinite; }
-@keyframes ihScan { to { transform: translateY(290px); } }
+@keyframes ihScan { to { transform: translateY(250px); } }
 .ih-tabs { position: absolute; top: 0; right: 0; width: min(260px, 40%); margin: 0; padding: 4px 14px; list-style: none; background: var(--paper); }
 .ih-tabs button { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 9px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); font: 500 13px var(--sans); text-align: left; cursor: pointer; }
 .ih-tabs li:last-child button { border-bottom: 0; }
 .ih-tabs button i { width: 8px; height: 8px; background: var(--line); }
 .ih-tabs button[aria-pressed="true"] { color: var(--ink); }
-.ih-tabs button[aria-pressed="true"] i { background: #ff7448; box-shadow: 0 0 0 3px rgb(255 116 72 / 25%); }
+.ih-tabs button[aria-pressed="true"] i { background: #22c55e; box-shadow: 0 0 0 3px rgb(34 197 94 / 25%); }
 .ih-tabs button:hover { color: var(--ink); }
 .ih-copy { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px 56px; align-items: end; padding-top: 40px; }
 .ih-copy h1 { max-width: 14ch; margin-top: 14px; font-size: clamp(40px, 6vw, 88px); line-height: 0.98; }

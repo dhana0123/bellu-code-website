@@ -1,10 +1,10 @@
-// Bellu Intel hero: an isometric cube in green and orange. The dark face runs a live
+// Bellu Intel hero: an isometric cube in green. The dark face runs a live
 // query terminal, the light face is a grid of graph cells that pulse, and curved data
 // lines flow into the cube. The tabs on the right switch what the cube is showing.
 
 const ISO = Math.tan(Math.PI / 6);
 const W = 1000, H = 520;
-const CX = 470, CY = 170, HW = 165, HH = HW * ISO, DEPTH = 240;
+const CX = 470, CY = 150, HW = 150, HH = HW * ISO, DEPTH = 200, LH = 16;
 const COLS = 4, ROWS = 6, GAP = 6;
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -45,18 +45,18 @@ function flows() {
   let paths = "", dots = "";
   const left = [];
   for (let i = 0; i < 26; i += 1) {
-    const y0 = 20 + r() * 480;
-    const y1 = CY + 40 + r() * 280;
+    const y0 = 50 + r() * 380;
+    const y1 = CY + 20 + r() * 200;
     const x1 = CX - HW + 4;
     const d = `M-10 ${f(y0)}C${f(120 + r() * 80)} ${f(y0 + (r() - 0.5) * 160)} ${f(200 + r() * 60)} ${f(y1 + (r() - 0.5) * 120)} ${f(x1)} ${f(y1)}`;
     left.push(d);
-    const orange = i % 5 === 0;
+    const orange = i % 5 === 0; // deep-green variant
     paths += trace(d, orange, false, i, r);
   }
   const right = [];
   for (let i = 0; i < 14; i += 1) {
-    const y0 = CY + 30 + r() * 250;
-    const y1 = 40 + r() * 300;
+    const y0 = CY + 20 + r() * 190;
+    const y1 = 70 + r() * 320;
     const x0 = CX + HW - 2;
     const d = `M${x0} ${f(y0)}C${f(720 + r() * 60)} ${f(y0 - 20)} ${f(840 + r() * 60)} ${f(y1)} ${W + 10} ${f(y1 - 20 + r() * 40)}`;
     right.push(d);
@@ -86,7 +86,7 @@ function cube() {
   const top = pts([L, T, R, B]);
   return `<g class="ih-float"><polygon points="${left}" fill="#0a0a0a"/>
   <polygon points="${right}" fill="#e6f6ea"/>
-  <polygon points="${top}" fill="#ffb36b"/>
+  <polygon points="${top}" fill="#86efac"/>
   <path d="M${f(T[0])} ${f(T[1] + 20)} L${f(R[0] - 28)} ${f(R[1])} L${f(B[0])} ${f(B[1] - 20)} L${f(L[0] + 28)} ${f(L[1])}Z" fill="none" stroke="#0a0a0a" stroke-opacity="0.18"/>
   <g id="ih-left" transform="matrix(1 ${f(ISO)} 0 1 ${L[0]} ${L[1]})" clip-path="url(#ih-term-clip)"></g>
   <g id="ih-right" transform="matrix(1 ${f(-ISO)} 0 1 ${B[0]} ${B[1]})" clip-path="url(#ih-grid-clip)"></g>
@@ -99,10 +99,10 @@ function terminal(tab) {
     const cmd = i === 0, last = i === tab.lines.length - 1;
     const cls = cmd ? "ih-t-cmd" : last ? "ih-t-ok" : "ih-t-line";
     const text = t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    return `<text x="12" y="${26 + i * 19}" class="${cls}" style="--i:${i}">${text}</text>`;
+    return `<text x="12" y="${22 + i * LH}" class="${cls}" style="--i:${i}">${text}</text>`;
   }).join("");
-  const cy = 26 + tab.lines.length * 19 - 11;
-  return `<rect width="${HW}" height="${DEPTH}" fill="#0a0a0a"/>${rows}<rect x="12" y="${cy}" width="7" height="12" class="ih-cursor"/>`;
+  const cy = 22 + tab.lines.length * LH - 10;
+  return `<rect width="${HW}" height="${DEPTH}" fill="#0a0a0a"/>${rows}<rect x="12" y="${cy}" width="6" height="11" class="ih-cursor"/>`;
 }
 
 function cells(tabIndex) {
@@ -130,9 +130,9 @@ function cells(tabIndex) {
           `<path d="M${f(a[0])} ${f(a[1])}L${f(c[0])} ${f(c[1])}L${f(b[0])} ${f(b[1])}Z" fill="none" stroke="#0a0a0a" stroke-width="1.2"/>` +
           [a, b, c].map(([px, py]) => `<circle cx="${f(px)}" cy="${f(py)}" r="2.6" fill="#0a0a0a"/>`).join("") + `</g>`;
       } else {
-        out += `<g class="ih-hit is-orange" style="--d:${f(n * 0.35)}s"><rect x="${f(x)}" y="${f(y)}" width="${f(cw)}" height="${f(ch)}" fill="#ff9d4a"/>` +
+        out += `<g class="ih-hit is-orange" style="--d:${f(n * 0.35)}s"><rect x="${f(x)}" y="${f(y)}" width="${f(cw)}" height="${f(ch)}" fill="#15803d"/>` +
           `<circle cx="${f(mx)}" cy="${f(my)}" r="${f(Math.min(cw, ch) * 0.28)}" fill="#0a0a0a"/>` +
-          `<circle cx="${f(mx)}" cy="${f(my)}" r="3" fill="#ff7448" class="ih-ring"/></g>`;
+          `<circle cx="${f(mx)}" cy="${f(my)}" r="3" fill="#4ade80" class="ih-ring"/></g>`;
       }
     }
   }
