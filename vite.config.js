@@ -13,6 +13,7 @@ export default defineConfig({
         contribute: resolve(fileURLToPath(new URL(".", import.meta.url)), "contribute.html"),
         brand: resolve(fileURLToPath(new URL(".", import.meta.url)), "brand.html"),
         pricing: resolve(fileURLToPath(new URL(".", import.meta.url)), "pricing.html"),
+        contact: resolve(fileURLToPath(new URL(".", import.meta.url)), "contact.html"),
         belluIntel: resolve(fileURLToPath(new URL(".", import.meta.url)), "bellu-intel.html"),
         securityIntelligenceGraph: resolve(fileURLToPath(new URL(".", import.meta.url)), "security-intelligence-graph.html"),
       },
