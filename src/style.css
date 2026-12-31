@@ -1327,18 +1327,15 @@ body.dark-theme .intel-plan.is-featured .intel-blurb, body.dark-theme .intel-pla
 .pm-card { display: grid; grid-template-rows: auto 1fr; min-width: 0; border: 1px solid var(--line); background: var(--paper); transition: border-color 0.2s var(--ease); }
 .nav-dropdown-menu a.pm-card { padding: 0; }
 .nav-dropdown-menu a.pm-card:hover { background: var(--paper); border-color: var(--ink); }
-.pm-head { display: grid; align-content: start; gap: 4px; padding: 10px 12px; background: var(--soft); }
-.pm-head b { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; }
-.pm-head > span { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
-.pm-ico { flex: none; width: 10px; height: 10px; border: 2.5px solid #0a0a0a; background: var(--c); }
-.pm-art { display: block; min-height: 96px; overflow: hidden; background-color: var(--c);
-  background-image: linear-gradient(rgb(10 10 10 / 9%) 1px, transparent 1px), linear-gradient(90deg, rgb(10 10 10 / 9%) 1px, transparent 1px);
-  background-size: 12px 12px; background-position: center; }
-.pm-art svg { display: block; width: 100%; height: 96px; padding: 8px 0 2px; overflow: visible; }
+.pm-head { display: grid; align-content: start; gap: 6px; padding: 14px 16px; background: var(--soft); }
+.pm-head b { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
+.pm-head > span { min-height: 2.8em; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.pm-ico { flex: none; width: 12px; height: 12px; border: 3px solid #0a0a0a; background: var(--c); }
+.pm-art { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--c); }
+.pm-art svg { display: block; width: 100%; height: 100%; }
 .pm-block { transition: transform 0.3s var(--ease); }
-.pm-card:hover .pm-block { transform: translateY(-4px); }
+.pm-card:hover .pm-block { transform: translateY(-8px); }
 .pm-mint { --c: var(--mint); } .pm-lilac { --c: var(--lilac); } .pm-sky { --c: var(--sky); } .pm-peach { --c: var(--peach); } .pm-pink { --c: var(--pink); }
-body.dark-theme .pm-art { background-image: linear-gradient(rgb(10 10 10 / 14%) 1px, transparent 1px), linear-gradient(90deg, rgb(10 10 10 / 14%) 1px, transparent 1px); }
 body.dark-theme .pm-ico { border-color: #f4f4f2; }
 
 /* Solutions menu: label bars, hairline-separated items and a featured card */
@@ -1352,17 +1349,16 @@ body.dark-theme .pm-ico { border-color: #f4f4f2; }
 .nav-dropdown-menu a.mega-card:hover { background: transparent; }
 .mega-card b { margin-top: 8px; font-size: 13px; font-weight: 500; }
 .mega-card > span:not(.mega-art) { color: var(--muted); font-size: 12px; }
-.mega-art { display: block; height: 104px; overflow: hidden; background: var(--lilac); background-image: linear-gradient(rgb(10 10 10 / 9%) 1px, transparent 1px), linear-gradient(90deg, rgb(10 10 10 / 9%) 1px, transparent 1px); background-size: 12px 12px; }
-.mega-art svg { display: block; width: 100%; height: 100%; padding-top: 8px; overflow: visible; }
+.mega-art { display: block; aspect-ratio: 30 / 17; overflow: hidden; }
+.mega-art svg { display: block; width: 100%; height: 100%; }
 .mega-card:hover .pm-block { transform: translateY(-4px); }
 .nav-dropdown-menu a.mega-more { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 10px; background: var(--soft); font-size: 13px; font-weight: 500; }
 .nav-dropdown-menu a.mega-more:hover { background: var(--lilac); }
-body.dark-theme .mega-art { background-image: linear-gradient(rgb(10 10 10 / 14%) 1px, transparent 1px), linear-gradient(90deg, rgb(10 10 10 / 14%) 1px, transparent 1px); }
 
 @media (min-width: 1025px) {
   .nav-dropdown:has(.nav-products), .nav-dropdown:has(.nav-mega) { position: static; }
   .nav-dropdown-menu.nav-products, .nav-dropdown-menu.nav-mega { left: 50%; right: auto; transform: translateX(-50%); padding: 10px; }
-  .nav-dropdown-menu.nav-products { width: min(900px, calc(100vw - 48px)); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .nav-dropdown-menu.nav-products { width: min(1240px, calc(100vw - 48px)); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 12px; }
   .nav-dropdown-menu.nav-mega { width: min(780px, calc(100vw - 48px)); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   /* Invisible bridge over the gap below the menu bar, so moving the pointer down keeps the menu open. */
   .nav-dropdown-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -18px; height: 18px; }
