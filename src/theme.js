@@ -1,4 +1,4 @@
-// Shared light/dark toggle. Without a saved choice the theme follows the system. The choice is saved in localStorage and applied
+// Shared light/dark toggle. Without a saved choice the theme is light. The choice is saved in localStorage and applied
 // before first paint by a small inline script at the top of each page's <body>.
 const KEY = "bellu-theme";
 // Theme key of the embedded bellu-code-next app; it reads it before its first paint.
@@ -32,12 +32,8 @@ appFrames().forEach((frame) => {
   frame.addEventListener("load", () => apply(document.body.classList.contains("dark-theme")));
 });
 
-const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-// No saved choice: follow the system setting, and follow it live while the page is open.
-apply(read() ? read() === "dark" : systemDark.matches);
-systemDark.addEventListener("change", (event) => {
-  if (!read()) apply(event.matches);
-});
+// No saved choice: default to the light theme.
+apply(read() === "dark");
 
 document.querySelectorAll(".theme-toggle").forEach((button) => {
   button.addEventListener("click", () => {
