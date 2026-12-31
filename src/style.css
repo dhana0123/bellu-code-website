@@ -1322,29 +1322,63 @@ body.dark-theme .intel-plan.is-featured .intel-blurb, body.dark-theme .intel-pla
 @media (max-width: 1024px) { .intel-plans { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .intel-notes { grid-template-columns: 1fr; } }
 
-/* Product menu: one row of product cards, a tinted title block over a small illustration */
-.pm-card { display: grid; grid-template-rows: auto 1fr; min-width: 0; border: 1px solid var(--line); background: var(--paper); }
+/* Product menu: a grid of small product cards. Each card has a tinted title block over an
+   isometric hexagon or triangle block standing on a line grid. */
+.pm-card { display: grid; grid-template-rows: auto 1fr; min-width: 0; border: 1px solid var(--line); background: var(--paper); transition: border-color 0.2s var(--ease); }
 .nav-dropdown-menu a.pm-card { padding: 0; }
-.nav-dropdown-menu a.pm-card:hover { background: var(--paper); }
-.pm-head { display: grid; align-content: start; gap: 6px; padding: 14px; background: var(--soft); }
-.pm-head b { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
-.pm-head > span { color: var(--muted); font-size: 12px; line-height: 1.4; }
-.pm-ico { flex: none; width: 12px; height: 12px; border: 3px solid #0a0a0a; background: var(--c, var(--mint)); }
-.pm-art { position: relative; display: block; height: 120px; overflow: hidden; background-color: var(--c, var(--mint)); background-image: radial-gradient(rgb(10 10 10 / 20%) 1px, transparent 1px); background-size: 8px 8px; transition: filter 0.2s var(--ease); }
-.pm-art svg { width: 100%; height: 100%; }
-.pm-card:hover .pm-art { filter: saturate(1.25) brightness(0.97); }
+.nav-dropdown-menu a.pm-card:hover { background: var(--paper); border-color: var(--ink); }
+.pm-head { display: grid; align-content: start; gap: 4px; padding: 10px 12px; background: var(--soft); }
+.pm-head b { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; }
+.pm-head > span { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.pm-ico { flex: none; width: 10px; height: 10px; border: 2.5px solid #0a0a0a; background: var(--c); }
+.pm-art { display: block; min-height: 96px; overflow: hidden; background-color: var(--c);
+  background-image: linear-gradient(rgb(10 10 10 / 9%) 1px, transparent 1px), linear-gradient(90deg, rgb(10 10 10 / 9%) 1px, transparent 1px);
+  background-size: 12px 12px; background-position: center; }
+.pm-art svg { display: block; width: 100%; height: 96px; padding: 8px 0 2px; overflow: visible; }
+.pm-block { transition: transform 0.3s var(--ease); }
+.pm-card:hover .pm-block { transform: translateY(-4px); }
 .pm-mint { --c: var(--mint); } .pm-lilac { --c: var(--lilac); } .pm-sky { --c: var(--sky); } .pm-peach { --c: var(--peach); } .pm-pink { --c: var(--pink); }
-body.dark-theme .pm-art { background-image: radial-gradient(rgb(255 255 255 / 16%) 1px, transparent 1px); }
+body.dark-theme .pm-art { background-image: linear-gradient(rgb(10 10 10 / 14%) 1px, transparent 1px), linear-gradient(90deg, rgb(10 10 10 / 14%) 1px, transparent 1px); }
 body.dark-theme .pm-ico { border-color: #f4f4f2; }
+
+/* Solutions menu: label bars, hairline-separated items and a featured card */
+.mega-col { display: flex; flex-direction: column; min-width: 0; }
+.mega-label { margin: 0 0 4px; padding: 6px 10px; background: var(--soft); font: 500 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.mega-col .mega-label:not(:first-child) { margin-top: 12px; }
+.nav-dropdown-menu a.mega-item { display: grid; gap: 2px; padding: 10px; border-bottom: 1px solid var(--line); }
+.mega-item b { font-size: 13px; font-weight: 500; }
+.mega-item span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.nav-dropdown-menu a.mega-card { display: grid; gap: 4px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
+.nav-dropdown-menu a.mega-card:hover { background: transparent; }
+.mega-card b { margin-top: 8px; font-size: 13px; font-weight: 500; }
+.mega-card > span:not(.mega-art) { color: var(--muted); font-size: 12px; }
+.mega-art { display: block; height: 104px; overflow: hidden; background: var(--lilac); background-image: linear-gradient(rgb(10 10 10 / 9%) 1px, transparent 1px), linear-gradient(90deg, rgb(10 10 10 / 9%) 1px, transparent 1px); background-size: 12px 12px; }
+.mega-art svg { display: block; width: 100%; height: 100%; padding-top: 8px; overflow: visible; }
+.mega-card:hover .pm-block { transform: translateY(-4px); }
+.nav-dropdown-menu a.mega-more { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 10px; background: var(--soft); font-size: 13px; font-weight: 500; }
+.nav-dropdown-menu a.mega-more:hover { background: var(--lilac); }
+body.dark-theme .mega-art { background-image: linear-gradient(rgb(10 10 10 / 14%) 1px, transparent 1px), linear-gradient(90deg, rgb(10 10 10 / 14%) 1px, transparent 1px); }
+
 @media (min-width: 1025px) {
-  .nav-dropdown:has(.nav-products) { position: static; }
-  .nav-dropdown-menu.nav-products { left: 50%; right: auto; width: min(1080px, calc(100vw - 48px)); transform: translateX(-50%); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 12px; }
+  .nav-dropdown:has(.nav-products), .nav-dropdown:has(.nav-mega) { position: static; }
+  .nav-dropdown-menu.nav-products, .nav-dropdown-menu.nav-mega { left: 50%; right: auto; transform: translateX(-50%); padding: 10px; }
+  .nav-dropdown-menu.nav-products { width: min(900px, calc(100vw - 48px)); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .nav-dropdown-menu.nav-mega { width: min(780px, calc(100vw - 48px)); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  /* Invisible bridge over the gap below the menu bar, so moving the pointer down keeps the menu open. */
+  .nav-dropdown-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -18px; height: 18px; }
+  .nav-dropdown[open] > .nav-dropdown-menu { animation: navIn 0.18s var(--ease); }
+  /* The page behind an open menu is blurred. */
+  main, .footer { transition: filter 0.2s var(--ease), opacity 0.2s var(--ease); }
+  body.nav-open main, body.nav-open .footer { filter: blur(6px); opacity: 0.75; }
 }
+@keyframes navIn { from { opacity: 0; translate: 0 -4px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .nav-dropdown[open] > .nav-dropdown-menu { animation: none; } .pm-block { transition: none; } }
 @media (max-width: 1024px) {
-  .nav-dropdown-menu.nav-products { display: block; padding: 0 0 8px 12px; }
+  .nav-dropdown-menu.nav-products, .nav-dropdown-menu.nav-mega { display: block; padding: 0 0 8px 12px; }
   .pm-card { display: block; border: 0; border-bottom: 1px solid var(--line); }
   .pm-head { background: transparent; padding: 12px 0; }
-  .pm-art { display: none; }
+  .pm-art, .mega-feature { display: none; }
+  .mega-col .mega-label:not(:first-child) { margin-top: 8px; }
 }
 /* Bellu Intel hero: isometric stage, tabs and animated cube (src/intel-hero.js) */
 .ih-hero { padding-block: 16px 24px; --ih-grid: rgb(10 10 10 / 7%); --ih-stage: #f1f5f2; }

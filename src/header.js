@@ -47,7 +47,36 @@ if (header) {
   header.addEventListener("focusin", () => header.classList.remove("is-hidden"));
 }
 
-// Product mega menu: close on outside click or Escape.
+// Product and Solutions menus. On desktop they open on hover and on click; on touch screens
+// and in the mobile menu, on click only. One menu is open at a time, and the page behind an
+// open menu is blurred (body.nav-open). Outside click or Escape closes them.
 const dropdowns = [...document.querySelectorAll(".nav-dropdown")];
+const hoverMode = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1025px)");
+const CLOSE_DELAY = 180; // ms; lets the pointer cross the gap between the menu bar and the menu
+const syncOpen = () => document.body.classList.toggle("nav-open", hoverMode.matches && dropdowns.some((d) => d.open));
+const closeAll = (except) => dropdowns.forEach((d) => { if (d !== except) d.removeAttribute("open"); });
+
+dropdowns.forEach((d) => {
+  let timer = 0;
+  let openedByHover = 0;
+  const open = () => { clearTimeout(timer); closeAll(d); if (!d.open) { d.setAttribute("open", ""); openedByHover = Date.now(); } };
+  d.addEventListener("toggle", () => { if (d.open) closeAll(d); syncOpen(); });
+  d.addEventListener("mouseenter", () => { if (hoverMode.matches) open(); });
+  d.addEventListener("mouseleave", () => {
+    if (!hoverMode.matches) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => d.removeAttribute("open"), CLOSE_DELAY);
+  });
+  // A click right after hover opened the menu keeps it open instead of toggling it shut.
+  d.querySelector("summary")?.addEventListener("click", (e) => {
+    if (!hoverMode.matches) return;
+    e.preventDefault();
+    if (d.open && Date.now() - openedByHover > 400) d.removeAttribute("open");
+    else open();
+  });
+  // Following a link closes the menu (same-page anchors would otherwise leave it open).
+  d.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => d.removeAttribute("open")));
+});
+hoverMode.addEventListener?.("change", syncOpen);
 document.addEventListener("click", (e) => dropdowns.forEach((d) => { if (!d.contains(e.target)) d.removeAttribute("open"); }));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") dropdowns.forEach((d) => d.removeAttribute("open")); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
