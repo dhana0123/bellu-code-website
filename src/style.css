@@ -1324,9 +1324,9 @@ body.dark-theme .intel-plan.is-featured .intel-blurb, body.dark-theme .intel-pla
 
 /* Product menu: a grid of small product cards. Each card has a tinted title block over an
    isometric hexagon or triangle block standing on a line grid. */
-.pm-card { display: grid; grid-template-rows: auto 1fr; min-width: 0; border: 1px solid var(--line); background: var(--paper); transition: border-color 0.2s var(--ease); }
+.pm-card { display: grid; grid-template-rows: auto 1fr; min-width: 0; background: var(--paper); }
 .nav-dropdown-menu a.pm-card { padding: 0; }
-.nav-dropdown-menu a.pm-card:hover { background: var(--paper); border-color: var(--ink); }
+.nav-dropdown-menu a.pm-card:hover { background: var(--paper); }
 .pm-head { display: grid; align-content: start; gap: 6px; padding: 14px 16px; background: var(--soft); }
 .pm-head b { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
 .pm-head > span { min-height: 2.8em; color: var(--muted); font-size: 13px; line-height: 1.4; }
@@ -1357,15 +1357,14 @@ body.dark-theme .pm-ico { border-color: #f4f4f2; }
 
 @media (min-width: 1025px) {
   .nav-dropdown:has(.nav-products), .nav-dropdown:has(.nav-mega) { position: static; }
-  .nav-dropdown-menu.nav-products, .nav-dropdown-menu.nav-mega { left: 50%; right: auto; transform: translateX(-50%); padding: 10px; }
+  /* The panel hangs straight off the menu bar: no gap, no outline, no shadow. */
+  .nav-dropdown-menu.nav-products, .nav-dropdown-menu.nav-mega { top: 100%; left: 50%; right: auto; transform: translateX(-50%); padding: 10px; border: 0; box-shadow: none; }
   .nav-dropdown-menu.nav-products { width: min(1240px, calc(100vw - 48px)); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 12px; }
   .nav-dropdown-menu.nav-mega { width: min(780px, calc(100vw - 48px)); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  /* Invisible bridge over the gap below the menu bar, so moving the pointer down keeps the menu open. */
-  .nav-dropdown-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -18px; height: 18px; }
   .nav-dropdown[open] > .nav-dropdown-menu { animation: navIn 0.18s var(--ease); }
   /* The page behind an open menu is blurred. */
-  main, .footer { transition: filter 0.2s var(--ease), opacity 0.2s var(--ease); }
-  body.nav-open main, body.nav-open .footer { filter: blur(6px); opacity: 0.75; }
+  .nav-scrim { position: fixed; inset: 0; z-index: 20; background: rgb(10 10 10 / 45%); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity 0.25s var(--ease); }
+  body.nav-open .nav-scrim { opacity: 1; }
 }
 @keyframes navIn { from { opacity: 0; translate: 0 -4px; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .nav-dropdown[open] > .nav-dropdown-menu { animation: none; } .pm-block { transition: none; } }

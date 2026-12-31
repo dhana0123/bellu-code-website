@@ -53,6 +53,11 @@ if (header) {
 const dropdowns = [...document.querySelectorAll(".nav-dropdown")];
 const hoverMode = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1025px)");
 const CLOSE_DELAY = 180; // ms; lets the pointer cross the gap between the menu bar and the menu
+// Dark, blurred layer between the page and the header; shown while a menu is open.
+const scrim = document.createElement("div");
+scrim.className = "nav-scrim";
+scrim.setAttribute("aria-hidden", "true");
+document.body.append(scrim);
 const syncOpen = () => document.body.classList.toggle("nav-open", hoverMode.matches && dropdowns.some((d) => d.open));
 const closeAll = (except) => dropdowns.forEach((d) => { if (d !== except) d.removeAttribute("open"); });
 
