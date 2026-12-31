@@ -1458,3 +1458,23 @@ body.dark-theme .ih-hero { --ih-grid: rgb(255 255 255 / 8%); --ih-stage: #141a16
 .contact-submit:disabled { opacity: 0.6; cursor: default; }
 @media (max-width: 900px) { .contact-section { grid-template-columns: 1fr; gap: 32px; padding-block: 40px 72px; } }
 @media (max-width: 520px) { .contact-row { grid-template-columns: 1fr; } }
+
+/* Contact page backdrop: fine dot field with a faint grid, fading out from the lower left like the reference */
+.contact-section { position: relative; isolation: isolate; }
+.contact-section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: min(62%, 760px);
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgb(10 10 10 / 38%) 0.8px, transparent 1.1px),
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 8px 8px, 64px 64px, 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at 0% 100%, #000 15%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 0% 100%, #000 15%, transparent 70%);
+}
+body.dark-theme .contact-section::before { background-image: radial-gradient(circle, rgb(244 244 242 / 34%) 0.8px, transparent 1.1px), linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); }
+@media (max-width: 900px) { .contact-section::before { width: 100%; } }
