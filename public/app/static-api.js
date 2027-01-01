@@ -7,6 +7,7 @@
 //   click=<selector>   once the page has rendered, click the first element that matches (opens a dock tab)
 //   multi=1            the session list shows more agents working in parallel on the same project
 //   ask=1              the session waits for approval of a shell command (the permission prompt)
+//   files=1            open the Files panel of the session and show a sample source file
 //   clickText=<text>   with click: only an element whose text is exactly this
 //
 // GET /api/... calls are answered from ./fixtures (recorded by scripts/record-app-fixtures.mjs and cleaned by
@@ -415,6 +416,144 @@
     });
     return json({ message_id: user.message.id, turn_id: turn });
   };
+  // Sample project shown in the Files panel of a session (GET /api/session/{id}/tree and /file).
+  var SAMPLE_FILES = {
+    "go.mod": [
+      "module github.com/bellu/bellu-ai-cyber",
+      "",
+      "go 1.23",
+      "",
+      "require (",
+      "\tgolang.org/x/crypto v0.60.0",
+      "\tgolang.org/x/net v0.64.0",
+      ")",
+      "",
+    ].join("\n"),
+    "go.sum": [
+      "golang.org/x/crypto v0.60.0 h1:Zk3q0mXyZB5n1o8mWc8w0d1V3kQfJc2Yt9uB1pLr6sA=",
+      "golang.org/x/crypto v0.60.0/go.mod h1:7RkH2f1bQ0nYw9dQe4cTt8uXxS5oLpC3mVg1aZyN0dE=",
+      "golang.org/x/net v0.64.0 h1:Qm8d2TnZr4Wc1yHj9oXb5sVfL3uKe7gPaA0iNtRlCzU=",
+      "golang.org/x/net v0.64.0/go.mod h1:Lh5v9EwYc2bXr1TqZk8oNd3uJf7sPaQ0mCyGtA4RnIw=",
+      "",
+    ].join("\n"),
+    "README.md": [
+      "# bellu-ai-cyber",
+      "",
+      "Security agents that scan a project and explain what they find.",
+      "",
+      "## Run",
+      "",
+      "    go run ./cmd/server",
+      "",
+      "## Test",
+      "",
+      "    go test ./...",
+      "",
+    ].join("\n"),
+    "cmd/server/main.go": [
+      "package main",
+      "",
+      "import (",
+      "\t\"log\"",
+      "\t\"net/http\"",
+      "",
+      "\tapp \"github.com/bellu/bellu-ai-cyber/internal/http\"",
+      ")",
+      "",
+      "func main() {",
+      "\tsrv := app.NewServer(app.Config{Addr: \":8080\"})",
+      "\tlog.Printf(\"listening on %s\", srv.Addr)",
+      "\tif err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {",
+      "\t\tlog.Fatal(err)",
+      "\t}",
+      "}",
+      "",
+    ].join("\n"),
+    "internal/http/server.go": [
+      "package http",
+      "",
+      "import (",
+      "\t\"net/http\"",
+      "\t\"time\"",
+      ")",
+      "",
+      "// Config holds the settings of the HTTP server.",
+      "type Config struct {",
+      "\tAddr string",
+      "}",
+      "",
+      "// NewServer returns a server with timeouts set, so a slow client cannot hold a connection open.",
+      "func NewServer(cfg Config) *http.Server {",
+      "\tmux := http.NewServeMux()",
+      "\tmux.HandleFunc(\"/healthz\", func(w http.ResponseWriter, r *http.Request) {",
+      "\t\tw.WriteHeader(http.StatusOK)",
+      "\t})",
+      "\treturn &http.Server{",
+      "\t\tAddr:              cfg.Addr,",
+      "\t\tHandler:           mux,",
+      "\t\tReadHeaderTimeout: 5 * time.Second,",
+      "\t\tIdleTimeout:       60 * time.Second,",
+      "\t}",
+      "}",
+      "",
+    ].join("\n"),
+    "internal/http/server_test.go": [
+      "package http",
+      "",
+      "import (",
+      "\t\"net/http\"",
+      "\t\"net/http/httptest\"",
+      "\t\"testing\"",
+      ")",
+      "",
+      "func TestHealthz(t *testing.T) {",
+      "\tsrv := NewServer(Config{Addr: \":0\"})",
+      "\trec := httptest.NewRecorder()",
+      "\tsrv.Handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, \"/healthz\", nil))",
+      "\tif rec.Code != http.StatusOK {",
+      "\t\tt.Fatalf(\"got %d, want %d\", rec.Code, http.StatusOK)",
+      "\t}",
+      "}",
+      "",
+    ].join("\n"),
+    "internal/auth/token.go": [
+      "package auth",
+      "",
+      "import (",
+      "\t\"crypto/rand\"",
+      "\t\"encoding/hex\"",
+      ")",
+      "",
+      "// NewToken returns a random 32-byte token as hex.",
+      "func NewToken() (string, error) {",
+      "\tb := make([]byte, 32)",
+      "\tif _, err := rand.Read(b); err != nil {",
+      "\t\treturn \"\", err",
+      "\t}",
+      "\treturn hex.EncodeToString(b), nil",
+      "}",
+      "",
+    ].join("\n"),
+  };
+  // Lists one folder of SAMPLE_FILES: folders first, then files, each sorted by name ignoring case.
+  var sampleTree = function (dir) {
+    var prefix = dir ? dir.replace(/\/+$/, "") + "/" : "";
+    var seen = {};
+    var entries = [];
+    Object.keys(SAMPLE_FILES).forEach(function (path) {
+      if (path.indexOf(prefix) !== 0) return;
+      var rest = path.slice(prefix.length);
+      var slash = rest.indexOf("/");
+      var name = slash === -1 ? rest : rest.slice(0, slash);
+      if (seen[name]) return;
+      seen[name] = true;
+      entries.push({ dir: slash !== -1, name: name, path: prefix + name });
+    });
+    entries.sort(function (a, b) {
+      return a.dir !== b.dir ? (a.dir ? -1 : 1) : a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
+    });
+    return { entries: entries, path: dir || "", truncated: false };
+  };
   var isDemoSession = function (sid) { return !!(demo.session && sid === demo.session.id); };
   window.fetch = function (input, init) {
     var url = new URL(typeof input === "string" || input instanceof URL ? String(input) : input.url, location.href);
@@ -445,6 +584,13 @@
         });
         return json(list);
       });
+    }
+    var sampleRoute = url.pathname.match(/^\/api\/session\/[^/]+\/(tree|file)$/);
+    if (sampleRoute && sampleRoute[1] === "tree") return Promise.resolve(json(sampleTree(url.searchParams.get("path") || "")));
+    if (sampleRoute && sampleRoute[1] === "file") {
+      var wanted = url.searchParams.get("path") || "";
+      if (!Object.prototype.hasOwnProperty.call(SAMPLE_FILES, wanted)) return Promise.resolve(json({ error: "not_found" }, 404));
+      return Promise.resolve(json({ binary: false, content: SAMPLE_FILES[wanted], size: SAMPLE_FILES[wanted].length, truncated: false }));
     }
     if (demo.session) {
       var sid = demo.session.id;
@@ -502,6 +648,36 @@
       }
     }, 200);
   };
+  // files=1: open the Files panel, then expand internal > http and open server.go in the viewer.
+  if (params.get("files") === "1") {
+    var fileSteps = [
+      function () {
+        var buttons = Array.prototype.slice.call(document.querySelectorAll("button"));
+        return buttons.find(function (n) { return n.textContent.trim() === "Files"; });
+      },
+    ].concat(["internal", "http", "server.go"].map(function (label) {
+      return function () {
+        var tree = document.querySelector('[role="tree"]');
+        if (!tree) return null;
+        var buttons = Array.prototype.slice.call(tree.querySelectorAll("button"));
+        return buttons.find(function (n) { return n.textContent.trim() === label; });
+      };
+    }));
+    var fileStep = 0;
+    var fileTries = 0;
+    var fileTimer = setInterval(function () {
+      fileTries += 1;
+      var node = fileSteps[fileStep]();
+      if (node) {
+        node.click();
+        fileStep += 1;
+        fileTries = 0;
+        if (fileStep >= fileSteps.length) clearInterval(fileTimer);
+      } else if (fileTries > 40) {
+        clearInterval(fileTimer);
+      }
+    }, 300);
+  }
   if (params.get("click")) clickWhenReady({ selector: params.get("click"), text: params.get("clickText") || "" });
 
   var setTheme = function (dark) {

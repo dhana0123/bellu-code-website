@@ -1287,6 +1287,11 @@ body.dark-theme .bellu-quote-logo img { filter: invert(1) brightness(0.78); }
 .brand-type small { display: block; color: var(--muted); font-size: 13px; }
 .brand-type-geist { font: 500 40px/1 "Geist", "Inter Tight", sans-serif; letter-spacing: -0.025em; }
 @media (max-width: 720px) { .brand-swatches { grid-template-columns: 1fr; } }
+.brand-palette { display: grid; gap: 24px; }
+.brand-palette-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.brand-palette-neutrals { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.brand-palette .brand-swatch span { height: 72px; }
+@media (max-width: 720px) { .brand-palette-row, .brand-palette-neutrals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Bellu Intel: tier cards, comparison table and notes (src/intel-plans.js) */
 .intel-section { padding-bottom: 72px; }

@@ -16,6 +16,7 @@ export default defineConfig({
         contact: resolve(fileURLToPath(new URL(".", import.meta.url)), "contact.html"),
         belluIntel: resolve(fileURLToPath(new URL(".", import.meta.url)), "bellu-intel.html"),
         securityIntelligenceGraph: resolve(fileURLToPath(new URL(".", import.meta.url)), "security-intelligence-graph.html"),
+        featureDemo: resolve(fileURLToPath(new URL(".", import.meta.url)), "feature-demo.html"),
         demo: resolve(fileURLToPath(new URL(".", import.meta.url)), "demo.html"),
       },
     },
